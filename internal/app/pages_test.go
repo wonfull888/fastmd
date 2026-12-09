@@ -61,7 +61,7 @@ func assertAuthPage(t *testing.T, response *httptest.ResponseRecorder, title str
 	if response.Header().Get("Referrer-Policy") != "same-origin" {
 		t.Fatal("auth pages must preserve the origin of native form submissions")
 	}
-	for _, content := range []string{"<!doctype html>", `lang="en"`, `/static/auth.css`, `name="viewport"`, `content="noindex, nofollow"`, `id="auth-title">` + title, "Published documents are accessible by link."} {
+	for _, content := range []string{"<!doctype html>", `lang="en"`, `/static/site.css`, `name="viewport"`, `content="noindex, nofollow, noarchive"`, `id="auth-title">` + title, "FastMD is currently free to use."} {
 		if !strings.Contains(response.Body.String(), content) {
 			t.Fatalf("auth page missing %q", content)
 		}
@@ -96,11 +96,43 @@ func hiddenForm(t *testing.T, body string) url.Values {
 	return values
 }
 
+func permissionText(t *testing.T, body string) string {
+	t.Helper()
+	doc, err := html.Parse(strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var output strings.Builder
+	var collect func(*html.Node)
+	collect = func(n *html.Node) {
+		if n.Type == html.TextNode {
+			output.WriteString(n.Data)
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			collect(child)
+		}
+	}
+	var walk func(*html.Node)
+	walk = func(n *html.Node) {
+		for _, a := range n.Attr {
+			if a.Key == "class" && strings.Contains(a.Val, "auth-permissions") {
+				collect(n)
+				return
+			}
+		}
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			walk(child)
+		}
+	}
+	walk(doc)
+	return output.String()
+}
+
 func TestAuthLoginReturnAndErrors(t *testing.T) {
 	e, _, _, _ := authUIFixture(t)
 	page := serve(e, "GET", "/login?next="+url.QueryEscape("/auth/device?user_code=ABCD-EFGH"), "", nil, "", "")
-	assertAuthPage(t, page, "Sign in to fastmd")
-	if !strings.Contains(page.Body.String(), "/auth/github/start?next=%2Fauth%2Fdevice%3Fuser_code%3DABCD-EFGH") || !strings.Contains(page.Body.String(), "Public profile only. No repository access.") {
+	assertAuthPage(t, page, "Sign in to FastMD")
+	if !strings.Contains(page.Body.String(), "/auth/github/start?next=%2Fauth%2Fdevice%3Fuser_code%3DABCD-EFGH") || !strings.Contains(page.Body.String(), "GitHub provides a public identity without repository access.") {
 		t.Fatal("login lost its return path or privacy explanation")
 	}
 	page = serve(e, "GET", "/login?next="+url.QueryEscape("//evil.test"), "", nil, "", "")
@@ -139,12 +171,12 @@ func TestConsentRenderedFormAndPermissions(t *testing.T) {
 		t.Run(scope, func(t *testing.T) {
 			values := url.Values{"client_id": {client.ID}, "redirect_uri": {client.RedirectURIs[0]}, "response_type": {"code"}, "state": {"random&state=123"}, "code_challenge": {strings.Repeat("a", 43)}, "code_challenge_method": {"S256"}, "resource": {"https://fastmd.test/mcp"}, "scope": {scope}}
 			page := serve(e, "GET", "/oauth/authorize?"+values.Encode(), "", cookie, "", "")
-			assertAuthPage(t, page, "Connect Codex &lt;script&gt;alert(1)&lt;/script&gt;")
+			assertAuthPage(t, page, "Authorize client")
 			if page.Code != 200 || strings.Contains(page.Body.String(), "<script>") {
 				t.Fatal("client name must be displayed safely")
 			}
-			for requested, title := range map[string]string{"read": "Read documents and account usage", "write": "Create and update documents", "delete": "Delete your documents"} {
-				if strings.Contains(page.Body.String(), title) != strings.Contains(scope, requested) {
+			for requested, title := range map[string]string{"read": "Read documents and account information", "write": "Create and update documents", "delete": "Delete documents"} {
+				if strings.Contains(permissionText(t, page.Body.String()), title) != strings.Contains(scope, requested) {
 					t.Fatalf("displayed permissions do not match requested %s scope", scope)
 				}
 			}
@@ -213,10 +245,10 @@ func TestDeviceRenderedFormResultsAndRejection(t *testing.T) {
 			done := browserForm(e, "/auth/device", form, cookie, "https://fastmd.test")
 			title := "Connection cancelled"
 			if decision == "allow" {
-				title = "Terminal connected"
+				title = "Confirmation complete"
 			}
 			assertAuthPage(t, done, title)
-			if done.Code != 200 || !strings.Contains(done.Body.String(), `href="/dashboard"`) {
+			if done.Code != 200 || !strings.Contains(done.Body.String(), `href="/dashboard/"`) {
 				t.Fatal("completion did not offer a return to fastmd")
 			}
 			token, _, pollError := a.DB.PollDevice(code)

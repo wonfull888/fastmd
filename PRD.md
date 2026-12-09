@@ -8,9 +8,9 @@
 
 ### 0.1 产品形态
 
-- **形态**：Web 工具 + CLI 工具 + Skill
+- **形态**：Web 工具 + CLI 工具 + MCP + REST API
 - **部署方式**：独立网站（https://fastmd.dev）
-- **备注**：主形态 Web 服务 + CLI 客户端 + Agent Skill，三者共享同一 API
+- **备注**：主形态 Web 服务 + CLI 客户端 + 远程 MCP，提供 REST API
 
 ### 0.2 产品定位与价值
 
@@ -94,7 +94,7 @@
   - "`.md` 必须是 text/plain" → 假。HTTP 内容协商可根据 Accept 头返回不同格式
   - "统一输出 `.md` 链接会让人类困惑" → 假。加上提示文字即可消除困惑
 - **最小可行解**：
-  - 改动三处输出（CLI / API / skill）统一加 `.md` 后缀
+  - 改动三处输出（CLI / API / MCP）统一加 `.md` 后缀
   - `.md` 路由做内容协商：浏览器（无 `Accept: text/plain`）→ HTML 提示页 + `<pre>` 包裹原始内容；Agent（`Accept: text/plain`）→ 保持现有 `text/plain` 行为
   - 砍掉了：新建独立提示页路由、渲染版内嵌提示、保留 `/id` 和 `/id.md` 双输出（只输出 `.md`）
 - **关键假设**：
@@ -123,7 +123,7 @@
 
 ## 三、目标用户
 
-- **主用户**：通过 CLI / API / skill 发布内容的开发者和 AI Agent——他们希望发布的链接在各种场景下"该谁用就谁用"（Agent 拿 raw，人类看渲染，社交平台展示预览）。
+- **主用户**：通过 CLI / API / MCP 发布内容的开发者和 AI Agent——他们希望发布的链接在各种场景下"该谁用就谁用"（Agent 拿 raw，人类看渲染，社交平台展示预览）。
 - **次用户**：文档接收者——通过社交平台或聊天工具点开分享链接的人，他们希望第一眼就知道链接内容是什么。
 - **不服务**：需要自定义社交预览卡片样式的品牌运营（fastmd 不做 CMS）。
 
@@ -133,7 +133,7 @@
 
 ### 流程 A：发布 → 分享 → 被消费（需求 1）
 
-1. 用户（人或 Agent）通过 CLI / API / skill 发布 Markdown 内容
+1. 用户（人或 Agent）通过 CLI / API / MCP 发布 Markdown 内容
 2. 获得链接：`https://fastmd.dev/abc12345.md`
 3. **分支 A**：用户把链接贴到聊天窗口 / Issue / 代码注释
    - 另一个 Agent 读取链接 → 请求 `/:id.md` + `Accept: text/plain` → 拿到原始 Markdown 直接消费
@@ -303,7 +303,7 @@ Scenario: S-13 .md 提示页也包含动态 OG 标签
 |------|------|--------|
 | `POST /v1/push` 成功率 | ~100% | < 99.9% |
 | `GET /:id.md` (Accept: text/plain) 响应时间 | < 50ms | > 200ms |
-| Agent 集成可用性（skill 发布成功率） | ~100% | < 99% |
+| Agent 集成可用性（MCP 工具调用成功率） | ~100% | < 99% |
 
 ---
 
@@ -315,7 +315,7 @@ Scenario: S-13 .md 提示页也包含动态 OG 标签
 | 用户匹配度 | 5 | 三类核心用户（开发者、AI Agent、文档接收者）均直接受益 |
 | 产品对齐度 | 5 | 强化"发布 → 分享 → 消费"链路，与 CLI-first 定位一致 |
 | 用户价值 | 4 | 链接统一减少认知负担；OG 标签提升分享第一印象。但不改变核心使用体验 |
-| 实现成本 | 4 | Handler 逻辑调整 + CLI 改一行 + skill 自动跟随 + 新建提示页模板。无存储变更、无新依赖 |
+| 实现成本 | 4 | Handler 逻辑调整 + CLI 改一行 + MCP 沿用相同文档 API + 新建提示页模板。无存储变更、无新依赖 |
 
 **总分：23 / 25 → P0 立即做**
 
@@ -343,8 +343,6 @@ Scenario: S-13 .md 提示页也包含动态 OG 标签
 - [x] 向后兼容 — 仅修改输出 URL 格式，CLI 参数和子命令不变
 - [x] 管道模式 — `echo "..." | fastmd` 和 `fastmd push <file>` 两种入口均已覆盖
 
-### Skill
-- [x] 无需修改 skill 代码 — `publish.sh` 解析 API 响应中的 `url` 字段，API 返回 `.md` 后缀后 skill 自动获得
 
 ---
 

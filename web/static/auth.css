@@ -30,25 +30,19 @@ body.auth-page {
 .auth-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   color: var(--auth-ink);
   text-decoration: none;
-  font-size: 20px;
-  font-weight: 650;
-  letter-spacing: -.7px;
+}
+.auth-brand img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 .auth-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   flex: none;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--auth-line);
-  border-radius: 9px;
-  color: var(--auth-accent);
-  background: var(--auth-surface);
-  font: 500 14px/1 ui-monospace, monospace;
-  letter-spacing: -1px;
 }
 .auth-card {
   width: 100%;

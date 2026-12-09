@@ -1,0 +1,12 @@
+[
+  {"code":"en","name":"English","short":"EN","htmlLang":"en","ogLocale":"en_US"},
+  {"code":"es","name":"Español","short":"ES","htmlLang":"es","ogLocale":"es_ES"},
+  {"code":"pt","name":"Português","short":"PT","htmlLang":"pt","ogLocale":"pt_PT"},
+  {"code":"de","name":"Deutsch","short":"DE","htmlLang":"de","ogLocale":"de_DE"},
+  {"code":"fr","name":"Français","short":"FR","htmlLang":"fr","ogLocale":"fr_FR"},
+  {"code":"ja","name":"日本語","short":"JA","htmlLang":"ja","ogLocale":"ja_JP"},
+  {"code":"ko","name":"한국어","short":"KO","htmlLang":"ko","ogLocale":"ko_KR"},
+  {"code":"zh-tw","name":"繁體中文","short":"繁中","htmlLang":"zh-TW","ogLocale":"zh_TW"},
+  {"code":"it","name":"Italiano","short":"IT","htmlLang":"it","ogLocale":"it_IT"},
+  {"code":"id","name":"Bahasa Indonesia","short":"ID","htmlLang":"id","ogLocale":"id_ID"}
+]

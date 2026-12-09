@@ -1,0 +1,57 @@
+{
+  "sourceLocale": "en",
+  "sourceRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+  "viewRevision": "036559eaffdc72c436dd77d19265bd59b5db47693b5ba92e04827472faf3fa98",
+  "perLocale": {
+    "en": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "8f9fa12c18f02ed06d2f6dd5ccf6cddeda8653ebb29ae233fd9342cd57fbcd6a",
+      "diagramRevision": "cce9b52743055b374e3f80128a046661cd53afae2cf2f2a85cd4cb2e0ca9407f"
+    },
+    "es": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "e86f0263fa143d99354e4e7e930ef42f43edcf069f6378ad06a9456d3998ac67",
+      "diagramRevision": "ffdec7451d70bdb154f746f95ccc6cf7e44ea1f79cf99db0788a6af111a23e0f"
+    },
+    "pt": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "016c5069b3243b15144c3407ffd5ab2ffbecdfdd95115f3790534b76decd8aa1",
+      "diagramRevision": "75993643dbefeaddd73da21bc9dfca09c70ad6d1c6aa5ef6601a6dee18ae5fc7"
+    },
+    "de": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "8bd9d9ffe26418c8db20756638eb7bd4033aa5d3d78ca788dec389b8643a76fa",
+      "diagramRevision": "63d8ad7a01b4dee3682c082096689679c253f79aa00b519e067cf9c4ae85d249"
+    },
+    "fr": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "a6c75a448eb956a299a2f8769896e2c50aa3743cb0d1de69d33c9b1af817c14d",
+      "diagramRevision": "df545157ee96a9bead791d5f9a3f778f191c753e130e582014d0af7fcc608752"
+    },
+    "ja": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "333cd7442e084e1fbc8ad0f3ba9ba7ade547eedef9873545f9e0d6de95c389e7",
+      "diagramRevision": "af91e1ad0d34bb71a3775984af5c8c4574d6ca64727992c1eadf9c14f3598106"
+    },
+    "ko": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "9189bd654ed8b2955f908f68977602eaecae2055e103135aa3876beaa7e721cf",
+      "diagramRevision": "ba54ac7b748562ea92e3af52d1cc5127ad779aff9ce42efab22e832ad5bfa2cd"
+    },
+    "zh-tw": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "c92c37a017f0868ca5a2114928a062f641bb1e37fb8b01adbe7cc2aa67d08835",
+      "diagramRevision": "07abfb801080513b313304bc27f580758f8b70db76248685b3c212991f7f7ba3"
+    },
+    "it": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "8f62eceaad27d3ec22fb48d9fd85948e976bdeec10ea286a98d1346c8706c414",
+      "diagramRevision": "e69471c561a73977bfe07e0d9d8db93490e93e654eb9adc02feb760d710269aa"
+    },
+    "id": {
+      "translatedFromRevision": "0c653d7cafc8a95d5d8d06aafc7f2179859aceb951177dee60754aa4ea4525f1",
+      "contentRevision": "9f57661f08c9a0e854ea7bf58d8e3a7cf69357a4cf0f4014fa0c4d5844d28262",
+      "diagramRevision": "9240ceebc5a98cefe0c1a593d6f47c629373a68e30a22ff1482e749bca2e526f"
+    }
+  }
+}

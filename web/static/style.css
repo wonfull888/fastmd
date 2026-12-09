@@ -63,9 +63,15 @@ a {
 }
 
 .brand {
-  font-size: 1.8rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .nav-links {
@@ -624,6 +630,13 @@ main {
   font-size: 1.4rem;
 }
 
+.footer-branding {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+}
+
 .footer-links {
   display: flex;
   align-items: center;
@@ -1071,8 +1084,19 @@ main {
   .nav-links {
     margin-left: 0;
     width: 100%;
+    min-width: 0;
     order: 3;
     gap: 1.4rem;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .nav-links a {
+    flex-shrink: 0;
+  }
+
+  .card {
+    min-width: 0;
   }
 
   .nav-cta {

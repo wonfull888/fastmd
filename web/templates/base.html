@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/static/favicon.ico?v=hash-20261203" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/static/favicon.svg?v=hash-20261203" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=hash-20261203" sizes="180x180">
   <title>{{.Title}}</title>
   <meta name="description" content="{{.Description}}">
   {{if .Canonical}}<link rel="canonical" href="{{.Canonical}}">{{end}}
@@ -29,7 +32,7 @@
 <body>
   <header class="site-header">
     <nav class="container nav">
-      <a href="/" class="brand">fastmd.dev</a>
+      <a href="/" class="brand" aria-label="fastmd home"><img src="/static/logo-light.svg?v=hash-20261203" alt="fastmd" width="144" height="30"></a>
       <div class="nav-links">
         <a href="/#scenes">Use Cases</a>
         <a href="/#ai-integration">AI Integration</a>
@@ -48,7 +51,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>© 2026 fastmd.dev · MIT</p>
+      <div class="footer-branding">
+        <a href="/" class="brand" aria-label="fastmd home"><img src="/static/logo-light.svg?v=hash-20261203" alt="fastmd" width="120" height="25"></a>
+        <p>© 2026 fastmd.dev · MIT</p>
+      </div>
       <div class="footer-links">
         <a href="https://github.com/wonfull888/fastmd" target="_blank" rel="noreferrer">GitHub</a>
         <a href="/#faq">FAQ</a>

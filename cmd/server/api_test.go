@@ -32,7 +32,7 @@ func TestDocumentAPIRegression(t *testing.T) {
 		e.ServeHTTP(rec, req)
 		return rec
 	}
-	for _, path := range []string{"/", "/dashboard", "/static/app.js", "/static/style.css", "/install.sh", "/v1/version"} {
+	for _, path := range []string{"/", "/dashboard/", "/static/app.js", "/static/style.css", "/install.sh", "/v1/version"} {
 		if rec := request("GET", path, "", ""); rec.Code != 200 {
 			t.Fatalf("GET %s: %d %s", path, rec.Code, rec.Body)
 		}

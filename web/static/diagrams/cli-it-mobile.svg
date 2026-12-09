@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="520" viewBox="0 0 360 520" role="img" aria-labelledby="title desc" xml:lang="it">
+<title id="title">Pubblica e aggiorna un file Markdown</title><desc id="desc">Comando illustrativo: pubblica report.md con fastmd push report.md, ricevi ID e URL, poi aggiorna per ID mantenendo il link. Non è una schermata di esecuzione reale.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#f15a24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff" />
+<rect x="24" y="14" width="312" height="84" rx="15" fill="#f7f8fa" stroke="#dde1e5" stroke-width="1.5" />
+<g transform="translate(42 36.0) scale(1.0)" fill="none" stroke="#24272b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 3h16l9 9v25H8zM24 3v10h9M14 20h13M14 26h13M14 32h9" /></g>
+<text x="100" y="64.0" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#24272b" text-anchor="start">report.md</text>
+<path d="M180 98 V130" fill="none" stroke="#f15a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="24" y="143" width="312" height="187" rx="15" fill="#f7f8fa" stroke="#dde1e5" stroke-width="1.5" />
+<g transform="translate(43 158) scale(0.75)" fill="none" stroke="#24272b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<rect x="2" y="5" width="36" height="30" rx="5" /><path d="M10 15l6 5-6 5M22 25h8" /></g>
+<text x="86" y="181" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="500" fill="#636970" text-anchor="start">Comando di esempio</text>
+<text x="44" y="232" font-family="'SFMono-Regular', Consolas, monospace" font-size="20" font-weight="600" fill="#24272b" text-anchor="start">fastmd push report.md</text>
+<path d="M44 255 L316 255" fill="none" stroke="#dde1e5" stroke-width="1.5" stroke-linecap="round" />
+<text x="180" y="299" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="500" fill="#24272b" text-anchor="middle">Restituisce ID + URL</text>
+<path d="M180 330 V362" fill="none" stroke="#f15a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="24" y="375" width="312" height="130" rx="15" fill="#fff4ef" stroke="#f15a24" stroke-width="1.5" />
+<g transform="translate(46 397) scale(0.9)" fill="none" stroke="#f15a24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M17 11l4-4a9 9 0 0113 13l-6 6a9 9 0 01-13 0M23 29l-4 4A9 9 0 016 20l6-6a9 9 0 0113 0M14 26l12-12" /></g>
+<text x="106" y="428" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#24272b" text-anchor="start">Aggiorna per ID</text>
+<text x="180" y="475" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" fill="#636970" text-anchor="middle">Mantieni il link</text>
+</svg>

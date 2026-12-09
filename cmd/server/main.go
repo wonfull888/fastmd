@@ -20,6 +20,7 @@ import (
 	"github.com/wonfull888/fastmd/internal/app"
 	"github.com/wonfull888/fastmd/internal/config"
 	"github.com/wonfull888/fastmd/internal/render"
+	"github.com/wonfull888/fastmd/internal/site"
 	"github.com/wonfull888/fastmd/internal/store"
 )
 
@@ -36,7 +37,7 @@ const homeJSONLD = `{
       "@type": "Organization",
       "name": "fastmd.dev",
       "url": "https://fastmd.dev",
-      "logo": "https://fastmd.dev/static/og-fastmd.svg"
+      "logo": "https://fastmd.dev/static/logo.svg"
     },
     {
       "@type": "SoftwareApplication",
@@ -269,6 +270,13 @@ func extractDescription(content string, maxChars int) string {
 }
 
 func renderPage(c echo.Context, status int, page string, data map[string]interface{}) error {
+	if page == "doc" || page == "md-hint" || page == "404" {
+		if renderer, err := site.FromContext(c); err != nil {
+			return err
+		} else {
+			return renderer.RenderLegacy(c, status, page, data)
+		}
+	}
 	tmpl, ok := pageTemplates[page]
 	if !ok {
 		return fmt.Errorf("template not found: %s", page)
@@ -385,32 +393,6 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 
 	// ── Routes ──
 
-	e.GET("/", func(c echo.Context) error {
-		title := "fastmd.dev | Minimalist CLI-First Markdown Hosting for Developers & AI Agents"
-		description := "Instantly pipe Markdown from terminal to web. fastmd.dev is a minimalist, CLI-first hosting service for developers and AI agents. Anonymous, fast, and no-indexed by default."
-		ogTitle := "fastmd.dev | The Markdown Pipe for CLI & AI"
-		ogDescription := "Share Markdown in milliseconds. Built for AI agents, with GitHub sign-in and CLI or MCP access."
-		canonical := "https://fastmd.dev/"
-		ogImage := "https://fastmd.dev/static/og-fastmd.svg"
-
-		return renderPage(c, http.StatusOK, "index", map[string]interface{}{
-			"Title":              title,
-			"Description":        description,
-			"Canonical":          canonical,
-			"Robots":             "index, follow, max-image-preview:large",
-			"OGTitle":            ogTitle,
-			"OGDescription":      ogDescription,
-			"OGType":             "website",
-			"OGURL":              canonical,
-			"OGImage":            ogImage,
-			"TwitterCard":        "summary_large_image",
-			"TwitterTitle":       ogTitle,
-			"TwitterDescription": ogDescription,
-			"TwitterImage":       ogImage,
-			"JSONLD":             template.JS(homeJSONLD),
-		})
-	})
-
 	// install.sh — serve from embedded binary
 	e.GET("/install.sh", func(c echo.Context) error {
 		c.Response().Header().Set("Content-Type", "text/plain")
@@ -428,27 +410,29 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 	if err != nil {
 		return nil, err
 	}
-	e.GET("/login", func(c echo.Context) error { return accountApp.LoginPage(c, c.QueryParam("next")) })
-
-	e.GET("/dashboard", func(c echo.Context) error {
+	renderer, err := site.New(fastmd.WebFS, options.PublicURL, os.Getenv("FASTMD_ALLOW_INDEXING") == "true")
+	if err != nil {
+		return nil, fmt.Errorf("load site: %w", err)
+	}
+	site.Attach(e, renderer)
+	renderer.Register(e, func(c echo.Context, locale string) error {
+		return accountApp.LoginPage(c, renderer.LoginTarget(c, locale))
+	}, func(c echo.Context, value string) error {
+		locale, section, _ := strings.Cut(value, ":")
 		if _, err := accountApp.Session(c); err != nil {
-			return accountApp.LoginPage(c, "/dashboard")
+			return accountApp.LoginPage(c, c.Request().URL.RequestURI())
 		}
-		c.Response().Header().Set("Cache-Control", "no-store")
-		canonical := absoluteURL(c, "/dashboard")
-		return renderPage(c, http.StatusOK, "dashboard", map[string]interface{}{
-			"Title":              "Dashboard | fastmd.dev",
-			"Description":        "Manage documents published with your fastmd token.",
-			"Canonical":          canonical,
-			"Robots":             "noindex, nofollow, noarchive",
-			"OGType":             "website",
-			"OGURL":              canonical,
-			"OGImage":            "https://fastmd.dev/static/og-fastmd.svg",
-			"TwitterCard":        "summary",
-			"TwitterDescription": "Manage documents published with your fastmd token.",
-			"TwitterImage":       "https://fastmd.dev/static/og-fastmd.svg",
-		})
-	})
+		return renderer.RenderDashboard(c, locale, section)
+	}, func(id string) bool { doc, err := db.GetByID(id); return err == nil && doc != nil })
+	previousErrorHandler := e.HTTPErrorHandler
+	e.HTTPErrorHandler = func(err error, c echo.Context) {
+		if problem, ok := err.(*echo.HTTPError); ok && problem.Code == 404 && !strings.HasPrefix(c.Request().URL.Path, "/v1/") && !strings.HasPrefix(c.Request().URL.Path, "/oauth/") && !strings.HasPrefix(c.Request().URL.Path, "/auth/") && !strings.HasPrefix(c.Request().URL.Path, "/static/") && c.Request().Header.Get("Accept") != "text/plain" {
+			if renderErr := renderer.NotFound(c, renderer.RequestLocale(c)); renderErr == nil {
+				return
+			}
+		}
+		previousErrorHandler(err, c)
+	}
 
 	// GET /:id  (triple mode: doc HTML / md-hint HTML / raw text)
 	e.GET("/:id", func(c echo.Context) error {
@@ -477,8 +461,8 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 				"Robots":       "noindex, nofollow, noarchive",
 				"OGType":       "website",
 				"OGURL":        absoluteURL(c, c.Request().URL.Path),
-				"OGImage":      "https://fastmd.dev/static/og-fastmd.svg",
-				"TwitterImage": "https://fastmd.dev/static/og-fastmd.svg",
+				"OGImage":      "https://fastmd.dev/static/og-fastmd.svg?v=hash-20261203",
+				"TwitterImage": "https://fastmd.dev/static/og-fastmd.svg?v=hash-20261203",
 			})
 		}
 
@@ -504,7 +488,7 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 			ogDesc = "Shared Markdown document on fastmd."
 		}
 		canonical := absoluteURL(c, "/"+id)
-		ogImage := "https://fastmd.dev/static/og-fastmd.svg"
+		ogImage := "https://fastmd.dev/static/og-fastmd.svg?v=hash-20261203"
 		robots := "noindex, nofollow, noarchive"
 
 		// M-3: .md HTML hint page
@@ -553,6 +537,7 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 			"TwitterImage":       ogImage,
 			"ID":                 id,
 			"HTML":               template.HTML(htmlContent),
+			"RawContent":         doc.Content,
 			"CreatedAt":          formatCreatedAt(doc.CreatedAt),
 		})
 	})

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc" xml:lang="ja">
+<title id="title">同じ文書を、Agent と人に</title><desc id="desc">Agent や Bot が MCP・CLI・API で FastMD に公開。更新しても ID とリンクは変わりません。人は Web ページ、後続の Agent やツールは Markdown 原文を読みます。</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#f15a24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff" />
+<rect x="24" y="56" width="208" height="182" rx="15" fill="#f7f8fa" stroke="#dde1e5" stroke-width="1.5" />
+<g transform="translate(108.0 75) scale(1.0)" fill="none" stroke="#24272b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="20" cy="20" r="6" /><circle cx="6" cy="7" r="3" /><circle cx="34" cy="7" r="3" /><circle cx="6" cy="33" r="3" /><circle cx="34" cy="33" r="3" /><path d="M10 10L15 15M25 15L30 10M10 30L15 25M25 25L30 30" /></g>
+<text x="128.0" y="142" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#24272b" text-anchor="middle">Agent / Bot</text>
+<text x="128" y="203" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="500" fill="#636970" text-anchor="middle">MCP · CLI · API</text>
+<path d="M247 147 H320" fill="none" stroke="#f15a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="334" y="28" width="290" height="244" rx="15" fill="white" stroke="#f15a24" stroke-width="1.5" />
+<g transform="translate(454 45) scale(1.2)" fill="none" stroke="#f15a24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 3h16l9 9v25H8zM24 3v10h9M14 20h13M14 26h13M14 32h9" /></g>
+<text x="479" y="127" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="27" font-weight="600" fill="#24272b" text-anchor="middle">FastMD</text>
+<text x="479" y="168" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="500" fill="#24272b" text-anchor="middle">同じ文書 ID</text>
+<path d="M358 190 L600 190" fill="none" stroke="#dde1e5" stroke-width="1.5" stroke-linecap="round" />
+<text x="479" y="228" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="21" font-weight="500" fill="#636970" text-anchor="middle">更新しても同じリンク</text>
+<path d="M624 150 H685 V77 H720" fill="none" stroke="#f15a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+<path d="M685 150 V223 H720" fill="none" stroke="#f15a24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+<rect x="734" y="28" width="204" height="98" rx="15" fill="#f7f8fa" stroke="#dde1e5" stroke-width="1.5" />
+<g transform="translate(752 57.0) scale(1.0)" fill="none" stroke="#24272b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="20" cy="10" r="6" /><path d="M7 36v-5a13 13 0 0126 0v5M12 36v-7M28 36v-7" /></g>
+<text x="810" y="72.0" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="600" fill="#24272b" text-anchor="start">人</text>
+<text x="810" y="101.0" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="500" fill="#636970" text-anchor="start">Web ページ</text>
+<rect x="734" y="174" width="204" height="98" rx="15" fill="#f7f8fa" stroke="#dde1e5" stroke-width="1.5" />
+<g transform="translate(750 202) scale(0.85)" fill="none" stroke="#24272b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="20" cy="20" r="6" /><circle cx="6" cy="7" r="3" /><circle cx="34" cy="7" r="3" /><circle cx="6" cy="33" r="3" /><circle cx="34" cy="33" r="3" /><path d="M10 10L15 15M25 15L30 10M10 30L15 25M25 25L30 30" /></g>
+<text x="800" y="211" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="19" font-weight="600" fill="#24272b" text-anchor="start">Agent / ツール</text>
+<text x="836" y="257" font-family="Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="20" font-weight="500" fill="#636970" text-anchor="middle">Markdown 原文</text>
+</svg>

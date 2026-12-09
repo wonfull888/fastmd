@@ -86,13 +86,12 @@
       </article>
 
       <article class="usecase-card">
-        <h3>Instant Skill Report Sharing</h3>
+        <h3>Share Agent Reports</h3>
         <p>
-          Share insights from AI skills and custom tools. Stop sending messy terminal logs. Pipe complex outputs from
-          your AI skills, like SEO audits or content drafts, directly to fastmd. Deliver a professional, structured
-          web report to your team or clients in milliseconds, with zero indexing and 100% privacy.
+          Publish an agent report through MCP or the CLI and share its document URL.
+          People read the web page; later tasks can retrieve the Markdown source.
         </p>
-        <p class="cli-hint"><span>CLI Hint:</span> <code>claude-code-skill --audit | fastmd</code></p>
+        <p class="cli-hint"><span>CLI Hint:</span> <code>fastmd push report.md</code></p>
       </article>
     </div>
   </div>
@@ -102,23 +101,22 @@
   <div class="container">
     <h2 class="section-title">AI Integration</h2>
     <p class="section-intro">
-      Connect your agent to <code>https://fastmd.dev/mcp</code>, or use the CLI and skill. Your GitHub account owns your documents across clients.
+      Connect your agent to <code>https://fastmd.dev/mcp</code>, or use the CLI or API. Your GitHub account owns your documents across clients.
     </p>
 
     <div class="card-grid two ai-grid">
       <article class="card ai-card">
-        <h3>What the skill does</h3>
+        <h3>Publish through MCP or CLI</h3>
         <p>
-          Use the skill name <code>fastmd</code> inside your agent workflow. It takes the Markdown report, pushes it to
-          fastmd.dev, then returns a shareable URL instead of dumping the whole document back into chat.
+          An agent can call <code>create_document</code> through MCP, or publish a file
+          with <code>fastmd push report.md</code>. Both return a shareable document URL.
         </p>
         <div class="code-block">
           <div class="code-head">
-            <span>Skill flow</span>
+            <span>Document flow</span>
           </div>
           <pre><code>Agent finishes report
--> fastmd skill auto-loads local token
--> POST /v1/push
+-> publish through an authorized MCP client or CLI
 -> returns https://fastmd.dev/xxxx</code></pre>
         </div>
       </article>

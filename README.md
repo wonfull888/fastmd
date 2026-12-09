@@ -22,27 +22,6 @@ cat report.md | fastmd
 
 ## Install
 
-### Install fastmd Skill
-
-No Python or CLI dependency required. The skill only needs `sh` and `curl`.
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/wonfull888/fastmd/main/install-skill.sh | sh
-```
-
-Targets installed by default:
-- Claude Code: `~/.claude/skills/fastmd`
-- OpenCode: `~/.config/opencode/skills/fastmd`
-- Codex: `~/.codex/skills/fastmd`
-
-Install only one client:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/wonfull888/fastmd/main/install-skill.sh | sh -s -- --claude
-curl -fsSL https://raw.githubusercontent.com/wonfull888/fastmd/main/install-skill.sh | sh -s -- --opencode
-curl -fsSL https://raw.githubusercontent.com/wonfull888/fastmd/main/install-skill.sh | sh -s -- --codex
-```
-
 ### Install fastmd CLI
 
 ```bash
@@ -65,22 +44,6 @@ cat report.md | fastmd
 
 # File mode
 fastmd push report.md
-```
-
-### Agent skill
-
-If you use the `fastmd` skill in an agent environment, the skill name is just `fastmd`.
-
-Expected behavior:
-
-- sign in first with `fastmd login`, or set `FASTMD_API_TOKEN` from your account dashboard
-- the skill pushes the Markdown report to fastmd.dev directly, without requiring CLI installation
-- the final result is one short URL instead of a huge inline report
-
-Typical flow:
-
-```text
-agent finishes report -> fastmd skill loads token -> push succeeds -> URL returned
 ```
 
 ### Dashboard
@@ -107,12 +70,6 @@ Replaces the complete Markdown while keeping the document ID, URL and creation t
 Sign in to the account that owns the document. Existing local legacy-token documents are claimed automatically by `fastmd login`; the original token file is preserved.
 Empty content and unauthorized updates are rejected. There is no version history;
 the last successful update wins.
-
-The agent skill supports the same operation without installing the CLI:
-
-```bash
-sh scripts/publish.sh --update x7y2 --file report.md
-```
 
 ### Delete
 
@@ -144,9 +101,6 @@ Pipe failed build/test logs to a short URL for team debugging.
 
 5. **Remote Prompt Control**
 Host prompt/state markdown centrally and let remote workers pull updates.
-
-6. **Instant Skill Report Sharing**
-Pipe AI skill outputs (SEO audits, content drafts, reports) to fastmd and share a clean private link in milliseconds.
 
 ---
 
@@ -232,18 +186,9 @@ curl https://fastmd.dev/v1/version
 - GitHub sign-in creates your account and one fixed API token.
 - The dashboard masks the token by default; Show token reveals it again. No manual creation or reset is provided.
 - The backend keeps a token hash for authentication and an encrypted copy for account-only viewing.
-- CLI credentials are stored per server at `~/.config/fastmd/credentials.json`; the skill can reuse them with Python 3, or read `FASTMD_API_TOKEN` directly.
+- CLI credentials are stored per server at `~/.config/fastmd/credentials.json`. Set `FASTMD_API_TOKEN` to use an account API token directly.
 - Document ownership belongs to the account, independent of CLI or MCP authorization credentials.
 - Public reading needs no login. Document pages include no-index directives; anyone with a link can read them.
-
----
-
-## Skill Source
-
-- Skill source: [`skills/fastmd`](./skills/fastmd)
-- Installer: [`install-skill.sh`](./install-skill.sh)
-- Main skill entry: [`skills/fastmd/SKILL.md`](./skills/fastmd/SKILL.md)
-- Runtime helper: [`skills/fastmd/scripts/publish.sh`](./skills/fastmd/scripts/publish.sh)
 
 ---
 
@@ -322,3 +267,25 @@ https://fastmd.dev/mcp
 Clients can connect through OAuth discovery and PKCE, or send `Authorization: Bearer <your-api-token>`. The six tools are `create_document`, `update_document`, `get_document`, `list_documents`, `delete_document`, and `get_usage`. OAuth connections have separate short-lived access tokens and rotating refresh tokens; disconnect them in the dashboard without changing the fixed API token. This project does not provide a local stdio or legacy SSE server.
 
 For browser-based MCP clients with a different origin, set `FASTMD_MCP_ORIGINS` to a space-separated allowlist. CLI clients do not need this setting. Document read links remain public; mutation and account listings require account ownership.
+
+## Website development and local acceptance
+
+The website uses Go-rendered HTML, shared UI assets, and ten complete language catalogues. English is at `/`; the other languages use `/es/`, `/pt/`, `/de/`, `/fr/`, `/ja/`, `/ko/`, `/zh-tw/`, `/it/`, and `/id/`. The MCP introduction is `/connect/mcp/`; `/mcp` remains the protocol endpoint. Existing case-sensitive document IDs and `Accept: text/plain` source reads are preserved.
+
+```sh
+python3 scripts/build-site.py
+python3 scripts/site-provenance-check.py
+go test ./...
+```
+
+Content and diagram sources live in `site/`; generated embedded assets live in `web/site/` and `web/static/diagrams/`. `site/translation-revisions.json` freezes the reviewed source and target revisions. An unreviewed source, translation, diagram, or view change fails the asset build instead of silently marking old translations current.
+
+Indexing is disabled by default: HTML is noindex, robots disallows crawling, and the sitemap is empty. Explicit `FASTMD_ALLOW_INDEXING=true` enables the public marketing/documentation URLs with self-canonicals and reciprocal language associations. Examples, account/auth pages, and shared documents remain noindex and are excluded from the sitemap. Optional sitemap lastmod is omitted until per-page modification provenance is available.
+
+For an isolated, functional local acceptance preview:
+
+```sh
+FASTMD_LOCAL_PREVIEW=1 go test ./cmd/server -run '^TestLocalWebsitePreview$' -count=1 -timeout=0 -v
+```
+
+Open `http://127.0.0.1:8789/zh-tw/`. This opt-in test harness uses a temporary database and a clearly identified local GitHub test provider; it never connects to a real GitHub account or the production database. It uses real server routes, sessions, CSRF checks, document APIs, and OAuth forms. Stop it with Ctrl-C. Ordinary tests skip the preview harness. No test login route or provider is compiled into the production server. Deploying changed embedded assets requires rebuilding and restarting the Go binary.

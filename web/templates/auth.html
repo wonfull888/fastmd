@@ -6,11 +6,14 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="color-scheme" content="dark">
   <title>{{.Title}} · fastmd</title>
-  <link rel="stylesheet" href="/static/auth.css">
+  <link rel="icon" href="/static/favicon.ico?v=hash-20261203" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="/static/favicon.svg?v=hash-20261203" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=hash-20261203" sizes="180x180">
+  <link rel="stylesheet" href="/static/auth.css?v=hash-20261203">
 </head>
 <body class="auth-page">
   <main class="auth-shell">
-    <a class="auth-brand" href="/" aria-label="fastmd home"><span class="auth-mark" aria-hidden="true">md</span>fastmd</a>
+    <a class="auth-brand" href="/" aria-label="fastmd home"><img src="/static/logo-light.svg?v=hash-20261203" alt="fastmd" width="192" height="40"></a>
     <section class="auth-card" aria-labelledby="auth-title">
 {{end}}
 
@@ -55,7 +58,7 @@
 
 {{define "consent"}}
 {{template "auth-head" .}}
-  <div class="auth-client" aria-hidden="true"><span class="auth-client-symbol">{{template "terminal-icon"}}</span><span>→</span><span class="auth-mark">md</span></div>
+  <div class="auth-client" aria-hidden="true"><span class="auth-client-symbol">{{template "terminal-icon"}}</span><span>→</span><img class="auth-mark" src="/static/favicon.svg?v=hash-20261203" alt="" width="32" height="32"></div>
   <h1 id="auth-title">Connect {{.Name}}</h1>
   <p class="auth-description">Allow {{.Name}} to work with your fastmd account.</p>
   {{template "account" .}}

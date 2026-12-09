@@ -1,16 +1,12 @@
 package app
 
 import (
-	"bytes"
-	"html/template"
 	"net/http"
 	"strings"
 
 	"github.com/labstack/echo/v4"
-	fastmd "github.com/wonfull888/fastmd"
+	"github.com/wonfull888/fastmd/internal/site"
 )
-
-var authPages = template.Must(template.ParseFS(fastmd.WebFS, "web/templates/auth.html"))
 
 type authField struct{ Name, Value string }
 type authPermission struct{ Scope, Title, Description string }
@@ -23,15 +19,18 @@ type authPageData struct {
 }
 
 func renderAuth(c echo.Context, status int, page string, data authPageData) error {
-	var body bytes.Buffer
-	if err := authPages.ExecuteTemplate(&body, page, data); err != nil {
+	renderer, err := site.FromContext(c)
+	if err != nil {
 		return err
 	}
-	c.Response().Header().Set("Cache-Control", "no-store")
-	// no-referrer makes browsers send Origin: null for native form POSTs,
-	// which would be rejected by the existing CSRF origin validation.
-	c.Response().Header().Set("Referrer-Policy", "same-origin")
-	return c.HTML(status, body.String())
+	converted := site.AuthData{Title: data.Title, Start: data.Start, Login: data.Login, Code: data.Code, CSRF: data.CSRF, Name: data.Name, Message: data.Message, Error: data.Error, Retry: data.Retry, Allowed: data.Allowed}
+	for _, field := range data.Fields {
+		converted.Fields = append(converted.Fields, site.Field{Name: field.Name, Value: field.Value})
+	}
+	for _, permission := range data.Permissions {
+		converted.Permissions = append(converted.Permissions, site.Permission{Scope: permission.Scope})
+	}
+	return renderer.RenderAuth(c, status, page, converted)
 }
 
 // Browser authorization endpoints share an error card. Protocol clients still
