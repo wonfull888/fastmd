@@ -51,8 +51,7 @@ def main():
 
         english_path = builder.SOURCE / "content.js"
         english = english_path.read_text()
-        changed_english = english.replace("'Turn agent output'", "'Changed English output'", 1)
-        assert changed_english != english
+        changed_english = english + "\nwindow.FastMDContent.en.home.seoTitle += ' unreviewed';\n"
         reject(english_path, changed_english.encode(), "English source revision changed")
 
         target_path = builder.SOURCE / "locales/es.json"

@@ -10,23 +10,53 @@ window.FastMDContent = {
       language: 'English'
     },
     home: {
-      eyebrow: '面向 Agent、Bot 和人的在线 Markdown · 当前免费',
-      title: ['把 Agent 的输出，', '变成可分享的文档。'],
-      description: '通过 MCP、CLI 或 API 发布 Markdown。人阅读网页，Agent 取回原文。',
-      primary: '免费接入你的 Agent',
-      secondary: '看看文档示例',
-      imageCaption: 'Agent 发布 Markdown，同一份内容供人阅读网页，也供后续任务取回原文。',
-      benefits: [
-        { title: '分享给人阅读', text: '把 Markdown 发布成网页，将链接发给需要阅读的人。' },
-        { title: '更新沿用原链接', text: '完整替换文档内容，保留原来的 ID 和分享地址。' },
-        { title: '交给后续任务', text: '让后续 Agent 通过 .md 地址取回 Markdown 原文。' }
+      "eyebrow": "Markdown 文档发布、分享与交接",
+      "title": [
+        "在线 Markdown 文档，",
+        "让 AI Agent、AI bot 与人共享内容。"
       ],
-      faq: [
-        { q: 'FastMD 现在免费吗？', a: '当前免费，可通过 MCP、CLI 或 REST API 接入。第三方模型和 Agent 的费用按各自服务规则计算。免费不代表无限量；单篇内容上限为 1 MiB，请求体另有限制。' },
-        { q: '谁能读取我的文档？', a: '公开阅读无需登录，任何有链接的人都能读取。发布需登录 GitHub 账号并完成相应授权。noindex 只是搜索收录指令，不是访问控制。请不要发布秘密或私密内容。' },
-        { q: '更新后，旧链接还能用吗？', a: '可以。更新会完整替换文档内容，ID 和链接保持不变。最后一次成功写入生效，FastMD 不保留版本历史；需要留存时，请在自己的系统中备份。' },
-        { q: '这里的协作具体指什么？', a: '你授权 Agent 或 Bot 发布和更新，人通过网页阅读，后续任务读取原文。FastMD 当前不提供实时共编、评论、审批、团队权限或定时任务；自动运行由你的外部工具负责。' }
-      ]
+      "description": "FastMD 是面向 AI Agent、AI bot 与人的在线 Markdown 文档服务，目前免费使用。通过 MCP、CLI 或 API 发布和更新文档，让人阅读网页、让 Agent 读取 Markdown 原文，更新保留同一链接。",
+      "primary": "免费接入 FastMD",
+      "secondary": "查看文档示例",
+      "imageCaption": "AI Agent、AI bot 通过 MCP、CLI 或 API 发布 Markdown 文档；人阅读网页，后续任务读取原文，更新保留同一链接。",
+      "benefits": [
+        {
+          "title": "AI Agent 报告交付",
+          "text": "AI Agent 通过 MCP 或 CLI 发布 Markdown 报告，把可阅读的链接交给人。"
+        },
+        {
+          "title": "AI bot 状态更新",
+          "text": "外部 AI bot 通过 API 更新状态文档，读者继续打开同一链接。"
+        },
+        {
+          "title": "人与 Agent 的文档交接",
+          "text": "人阅读网页，后续 AI Agent 读取同一份 Markdown 原文，接着完成任务。"
+        }
+      ],
+      "faq": [
+        {
+          "q": "FastMD 现在免费吗？",
+          "a": "当前免费，可通过 MCP、CLI 或 REST API 接入。第三方模型和 Agent 的费用按各自服务规则计算。免费不代表无限量；单篇内容上限为 1 MiB，请求体另有限制。"
+        },
+        {
+          "q": "谁能读取我的文档？",
+          "a": "公开阅读无需登录，任何有链接的人都能读取。发布需登录 GitHub 账号并完成相应授权。noindex 只是搜索收录指令，不是访问控制。请不要发布秘密或私密内容。"
+        },
+        {
+          "q": "更新后，旧链接还能用吗？",
+          "a": "可以。更新会完整替换文档内容，ID 和链接保持不变。最后一次成功写入生效，FastMD 不保留版本历史；需要留存时，请在自己的系统中备份。"
+        },
+        {
+          "q": "这里的协作具体指什么？",
+          "a": "你授权 Agent 或 Bot 发布和更新，人通过网页阅读，后续任务读取原文。FastMD 当前不提供实时共编、评论、审批、团队权限或定时任务；自动运行由你的外部工具负责。"
+        }
+      ],
+      "seoTitle": "在线 Markdown 文档，连接 AI Agent、AI bot 与人",
+      "diagramTitle": "AI Agent、AI bot 与人，共用一份文档",
+      "sampleTitle": "先看一份 Markdown 文档",
+      "sampleIntro": "切换网页与 Markdown 原文，演示更新后链接保持不变。",
+      "sampleUpdate": "\n## AI bot 状态更新\n交付状态已更新，文档 ID 仍为 demo01。\n",
+      "closingTitle": "发布你的下一篇 Markdown 文档"
     },
     methods: {
       mcp: {
@@ -202,23 +232,53 @@ window.FastMDContent = {
       language: '中文'
     },
     home: {
-      eyebrow: 'Online Markdown for agents, bots, and people · Currently free',
-      title: ['Turn agent output', 'into a document you can share.'],
-      description: 'Publish Markdown through MCP, CLI, or API. Share a readable page, update the same link, and retrieve the source for the next task.',
-      primary: 'Connect your agent for free',
-      secondary: 'Explore a sample document',
-      imageCaption: 'An agent publishes Markdown. People read the page, while later tasks retrieve the same source content.',
-      benefits: [
-        { title: 'Share a page people can read', text: 'Publish Markdown as a web page and share it with the people who need to read it.' },
-        { title: 'Keep the link when you update', text: 'Replace the full content while keeping the document ID and URL.' },
-        { title: 'Pass the source to the next task', text: 'Give a follow-up agent the .md URL so it can retrieve the Markdown source.' }
+      "eyebrow": "Publish, share, and hand off Markdown documents",
+      "title": [
+        "Online Markdown documents,",
+        "where your AI Agent, AI bot, and you share content."
       ],
-      faq: [
-        { q: 'Is FastMD free?', a: 'FastMD is currently free through MCP, CLI, and REST API. Third-party agents and models charge under their own service terms. Free does not mean unlimited: document content is limited to 1 MiB, and requests have a separate body limit.' },
-        { q: 'Who can read my documents?', a: 'Public reading requires no login. Anyone with the link can read a document. Publishing requires a GitHub account and authorization. noindex is a search indexing instruction, not access control. Keep secrets and private material out of public documents.' },
-        { q: 'Does the link stay the same after an update?', a: 'Yes. An update replaces the full content while preserving the ID and URL. The last successful write takes effect. FastMD has no version history; keep backups in your own system if you need them.' },
-        { q: 'What does collaboration mean here?', a: 'You authorize an agent or bot to publish and update. People read the page, and later tasks read the Markdown source. FastMD currently has no live coediting, comments, approvals, team permissions, or scheduled jobs. Your external tools run the automation.' }
-      ]
+      "description": "FastMD provides online Markdown documents for your AI Agent, AI bot, and you. Publish and update through MCP, CLI, or API. People read web pages; agents retrieve the Markdown source. Updates keep the same link. Currently free to use.",
+      "primary": "Connect FastMD for free",
+      "secondary": "View a sample document",
+      "imageCaption": "Your AI Agent or AI bot publishes Markdown through MCP, CLI, or API. People read the page; later tasks retrieve the source. Updates keep the same link.",
+      "benefits": [
+        {
+          "title": "AI Agent report delivery",
+          "text": "Your AI Agent publishes a Markdown report through MCP or CLI and hands people a readable link."
+        },
+        {
+          "title": "AI bot status updates",
+          "text": "Your external AI bot updates a status document through the API. Readers keep opening the same link."
+        },
+        {
+          "title": "Document handoffs for people and agents",
+          "text": "People read the page. A follow-up AI Agent retrieves the same Markdown source to continue the task."
+        }
+      ],
+      "faq": [
+        {
+          "q": "Is FastMD free?",
+          "a": "FastMD is currently free through MCP, CLI, and REST API. Third-party agents and models charge under their own service terms. Free does not mean unlimited: document content is limited to 1 MiB, and requests have a separate body limit."
+        },
+        {
+          "q": "Who can read my documents?",
+          "a": "Public reading requires no login. Anyone with the link can read a document. Publishing requires a GitHub account and authorization. noindex is a search indexing instruction, not access control. Keep secrets and private material out of public documents."
+        },
+        {
+          "q": "Does the link stay the same after an update?",
+          "a": "Yes. An update replaces the full content while preserving the ID and URL. The last successful write takes effect. FastMD has no version history; keep backups in your own system if you need them."
+        },
+        {
+          "q": "What does collaboration mean here?",
+          "a": "You authorize an agent or bot to publish and update. People read the page, and later tasks read the Markdown source. FastMD currently has no live coediting, comments, approvals, team permissions, or scheduled jobs. Your external tools run the automation."
+        }
+      ],
+      "seoTitle": "Online Markdown documents connecting your AI Agent, AI bot, and you",
+      "diagramTitle": "One document for your AI Agent, AI bot, and you",
+      "sampleTitle": "See a Markdown document",
+      "sampleIntro": "Switch between the web page and Markdown source, then try an update that keeps the link.",
+      "sampleUpdate": "\n## AI bot status update\nThe delivery status was updated. Its document ID is still demo01.\n",
+      "closingTitle": "Publish your next Markdown document"
     },
     methods: {
       mcp: {

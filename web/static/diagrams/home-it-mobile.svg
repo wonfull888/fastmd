@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="360" height="520" viewBox="0 0 360 520" role="img" aria-labelledby="title desc" xml:lang="it">
-<title id="title">Un documento per agenti e persone</title><desc id="desc">Un agente o bot pubblica su FastMD tramite MCP, CLI o API. Gli aggiornamenti mantengono ID e link. Le persone leggono la pagina; agenti e strumenti successivi usano il Markdown originale.</desc>
+<title id="title">Un documento per il tuo AI Agent, il tuo AI bot e te</title><desc id="desc">Il tuo AI Agent o AI bot pubblica Markdown tramite MCP, CLI o API. Le persone leggono la pagina e le attività successive recuperano l’originale. Gli aggiornamenti mantengono lo stesso link.</desc>
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L6.5 4 L1 7" fill="none" stroke="#f15a24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
 <rect width="100%" height="100%" fill="#ffffff" />
 <rect x="24" y="12" width="312" height="86" rx="15" fill="#f7f8fa" stroke="#dde1e5" stroke-width="1.5" />

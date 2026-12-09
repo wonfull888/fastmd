@@ -157,7 +157,8 @@ def main():
         parser.feed(page["body"])
         if parser.h1_count != 1:
             raise ValueError(f"Expected one H1: {identity}")
-        page["title"] = " ".join("".join(parser.heading).split())
+        if not page.get("title"):
+            page["title"] = " ".join("".join(parser.heading).split())
         if not page.get("description"):
             page["description"] = " ".join("".join(parser.description).split())
         if not page["title"] or not page["description"]:

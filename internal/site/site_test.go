@@ -1,6 +1,7 @@
 package site
 
 import (
+	"encoding/json"
 	"encoding/xml"
 	"github.com/labstack/echo/v4"
 	fastmd "github.com/wonfull888/fastmd"
@@ -11,6 +12,94 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestHomepagePositioningInEveryLanguage(t *testing.T) {
+	r := rendererForTest(t, true)
+	categories := map[string]string{
+		"en": "online Markdown documents", "es": "documentos Markdown en línea",
+		"pt": "documentos Markdown online", "de": "Online-Markdown-Dokumente",
+		"fr": "documents Markdown en ligne", "ja": "オンライン Markdown 文書",
+		"ko": "온라인 Markdown 문서", "zh-tw": "在线 Markdown 文档",
+		"it": "documenti Markdown online", "id": "dokumen Markdown online",
+	}
+	for locale, category := range categories {
+		t.Run(locale, func(t *testing.T) {
+			e := echo.New()
+			rec := httptest.NewRecorder()
+			if err := r.RenderPage(e.NewContext(httptest.NewRequest("GET", URL(locale, "/"), nil), rec), locale, "/"); err != nil {
+				t.Fatal(err)
+			}
+			doc, err := html.Parse(strings.NewReader(rec.Body.String()))
+			if err != nil {
+				t.Fatal(err)
+			}
+			fields := map[string]string{}
+			var text func(*html.Node) string
+			text = func(n *html.Node) string {
+				if n.Type == html.TextNode {
+					return n.Data
+				}
+				var value string
+				for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+					value += text(ch)
+				}
+				return value
+			}
+			var walk func(*html.Node)
+			walk = func(n *html.Node) {
+				if n.Type == html.ElementNode {
+					a := map[string]string{}
+					for _, attr := range n.Attr {
+						a[attr.Key] = attr.Val
+					}
+					if n.Data == "title" || n.Data == "h1" {
+						fields[n.Data] = text(n)
+					}
+					if n.Data == "meta" {
+						key := a["name"]
+						if key == "" {
+							key = a["property"]
+						}
+						fields[key] = a["content"]
+					}
+					if n.Data == "script" && a["type"] == "application/ld+json" {
+						var ld map[string]any
+						if err := json.Unmarshal([]byte(text(n)), &ld); err != nil {
+							t.Fatal(err)
+						}
+						fields["structured description"], _ = ld["description"].(string)
+					}
+				}
+				for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+					walk(ch)
+				}
+			}
+			walk(doc)
+			for _, field := range []string{"title", "h1", "description", "og:title", "og:description", "twitter:title", "twitter:description", "structured description"} {
+				for _, required := range []string{category, "AI Agent", "AI bot"} {
+					found := strings.Contains(fields[field], required)
+					if required == category {
+						found = strings.Contains(strings.ToLower(fields[field]), strings.ToLower(required))
+					}
+					if !found {
+						t.Errorf("%s missing positioning %q: %s", field, required, fields[field])
+					}
+				}
+			}
+			if fields["title"] != fields["og:title"] || fields["title"] != fields["twitter:title"] || fields["description"] != fields["og:description"] || fields["description"] != fields["twitter:description"] {
+				t.Fatal("search and share metadata disagree")
+			}
+			if strings.TrimSuffix(strings.TrimSuffix(fields["title"], " | FastMD"), "｜FastMD") == fields["h1"] {
+				t.Fatal("homepage SEO title must remain independently authored")
+			}
+			for _, solution := range []string{"report", "status", "handoff"} {
+				if !strings.Contains(rec.Body.String(), `href="`+URL(locale, "/solutions/"+solution)+`"`) {
+					t.Error("missing use-case entry", solution)
+				}
+			}
+		})
+	}
+}
 
 func rendererForTest(t *testing.T, allow bool) *Renderer {
 	t.Helper()

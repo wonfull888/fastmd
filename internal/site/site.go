@@ -209,7 +209,14 @@ func (r *Renderer) data(c echo.Context, locale, key, title, description string, 
 	if !r.AllowIndexing || noindex {
 		robots = "noindex, nofollow, noarchive"
 	}
-	d := Data{Locale: r.Locale(locale), Labels: r.Bundle.UI[locale], Title: title + " · FastMD", Description: description, Canonical: r.BaseURL + URL(locale, key), Robots: robots, Page: key, OGLocale: r.Locale(locale).OGLocale,
+	brandSeparator := " · "
+	if key == "/" {
+		brandSeparator = " | "
+		if locale == "zh-tw" {
+			brandSeparator = "｜"
+		}
+	}
+	d := Data{Locale: r.Locale(locale), Labels: r.Bundle.UI[locale], Title: title + brandSeparator + "FastMD", Description: description, Canonical: r.BaseURL + URL(locale, key), Robots: robots, Page: key, OGLocale: r.Locale(locale).OGLocale,
 		Home: URL(locale, "/"), Connect: URL(locale, "/connect"), Solutions: URL(locale, "/solutions"), Docs: URL(locale, "/docs"), Examples: URL(locale, "/examples"), Dashboard: URL(locale, "/dashboard"), Login: URL(locale, "/login"), Limits: URL(locale, "/docs/limits")}
 	d.Preview, _ = c.Get("fastmd.preview").(bool)
 	d.Languages = r.languageLinks(c, locale, key, operational)
