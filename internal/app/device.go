@@ -41,27 +41,29 @@ func (a *App) registerDevice(e *echo.Echo) {
 		}
 		return c.JSON(200, map[string]any{"token": token, "account": user})
 	})
-	e.GET("/auth/device", func(c echo.Context) error {
-		c.Response().Header().Set("Cache-Control", "no-store")
-		p, err := a.Session(c)
-		if err != nil {
-			return a.LoginPage(c, "/auth/device?user_code="+url.QueryEscape(c.QueryParam("user_code")))
-		}
-		return renderAuth(c, 200, "device", authPageData{Title: "Connect terminal", Login: p.User.GitHubLogin, Code: c.QueryParam("user_code"), CSRF: p.CSRF})
-	})
-	e.POST("/auth/device", func(c echo.Context) error {
-		// HTML forms carry their CSRF token in the form body.
-		c.Request().Header.Set("X-CSRF-Token", c.FormValue("csrf_token"))
-		return a.withSession(func(c echo.Context, p store.Credential) error {
-			allowed := c.FormValue("decision") == "allow"
-			if err := a.DB.DecideDevice(c.FormValue("user_code"), p.User.ID, allowed); err != nil {
-				if !errors.Is(err, store.ErrUnauthorized) {
-					return a.fail(c, err)
-				}
-				return renderAuth(c, 400, "device", authPageData{Title: "Connect terminal", Login: p.User.GitHubLogin, Code: c.FormValue("user_code"), CSRF: p.CSRF,
-					Error: "This code is invalid, expired, or already used. Start a new login in your terminal."})
+	e.GET("/auth/device", a.devicePage)
+	e.POST("/auth/device", a.deviceDecision)
+}
+
+func (a *App) devicePage(c echo.Context) error {
+	c.Response().Header().Set("Cache-Control", "no-store")
+	p, err := a.Session(c)
+	if err != nil {
+		return a.LoginPage(c, "/auth/device?user_code="+url.QueryEscape(c.QueryParam("user_code")))
+	}
+	return renderAuth(c, 200, "device", authPageData{Title: "Connect terminal", Login: p.User.GitHubLogin, Code: c.QueryParam("user_code"), CSRF: p.CSRF})
+}
+
+func (a *App) deviceDecision(c echo.Context) error {
+	c.Request().Header.Set("X-CSRF-Token", c.FormValue("csrf_token"))
+	return a.withSession(func(c echo.Context, p store.Credential) error {
+		allowed := c.FormValue("decision") == "allow"
+		if err := a.DB.DecideDevice(c.FormValue("user_code"), p.User.ID, allowed); err != nil {
+			if !errors.Is(err, store.ErrUnauthorized) {
+				return a.fail(c, err)
 			}
-			return renderDeviceResult(c, allowed)
-		})(c)
-	})
+			return renderAuth(c, 400, "device", authPageData{Title: "Connect terminal", Login: p.User.GitHubLogin, Code: c.FormValue("user_code"), CSRF: p.CSRF, Error: "This code is invalid, expired, or already used. Start a new login in your terminal."})
+		}
+		return renderDeviceResult(c, allowed)
+	})(c)
 }

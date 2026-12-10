@@ -132,7 +132,7 @@ func TestAuthLoginReturnAndErrors(t *testing.T) {
 	e, _, _, _ := authUIFixture(t)
 	page := serve(e, "GET", "/login?next="+url.QueryEscape("/auth/device?user_code=ABCD-EFGH"), "", nil, "", "")
 	assertAuthPage(t, page, "Sign in to FastMD")
-	if !strings.Contains(page.Body.String(), "/auth/github/start?next=%2Fauth%2Fdevice%3Fuser_code%3DABCD-EFGH") || !strings.Contains(page.Body.String(), "GitHub provides a public identity without repository access.") {
+	if !strings.Contains(page.Body.String(), "/auth/github/start?next=%2Fauth%2Fdevice%2F%3Fuser_code%3DABCD-EFGH") || !strings.Contains(page.Body.String(), "GitHub provides a public identity without repository access.") {
 		t.Fatal("login lost its return path or privacy explanation")
 	}
 	page = serve(e, "GET", "/login?next="+url.QueryEscape("//evil.test"), "", nil, "", "")

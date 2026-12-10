@@ -56,8 +56,8 @@ func TestWebsiteRoutesPreserveDocumentsAndProtocols(t *testing.T) {
 		t.Fatal("marketing route unavailable")
 	}
 	rec := request("/ZH-TW/CONNECT/MCP?next=KeepCASE", "", "")
-	if rec.Code != 308 || rec.Header().Get("Location") != "/zh-tw/connect/mcp/?next=KeepCASE" {
-		t.Fatal("canonical URL normalization damaged query", rec.Code, rec.Header().Get("Location"))
+	if rec.Code != 404 || rec.Header().Get("Location") != "" {
+		t.Fatal("unsupported address must not be normalized with a redirect", rec.Code, rec.Header().Get("Location"))
 	}
 	for _, path := range []string{"/login/", "/fr/login/"} {
 		rec := request(path, "", "fastmd_language=fr")

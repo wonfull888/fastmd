@@ -1,1 +1,20 @@
-{{define "document-body"}}<section class="container reader-header"><nav class="breadcrumb"><a href="{{.Home}}">FastMD</a><span>{{.ID}}</span></nav><div class="reader-toolbar"><button class="text-link" data-action="copy-document-link">{{t .Data "Copy page link"}}</button><button class="text-link" data-action="copy-markdown">{{t .Data "Copy Markdown"}}</button><button class="text-link" data-action="reader-theme">{{t .Data "Dark reading"}}</button><a class="text-link" href="/{{.ID}}.md">{{t .Data "View Markdown"}}</a></div>{{if .CreatedAt}}<p class="reader-meta"><time>{{.CreatedAt}}</time></p>{{end}}</section><article class="container reader-paper"><div class="markdown-content markdown-body">{{.HTML}}</div>{{if .Hint}}<section class="notice"><h2>{{t .Data "Original Markdown"}}</h2><p>{{t .Data "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain."}}</p><div class="code-block"><div class="code-bar"><span>HTTP</span><button data-copy-text="curl -H 'Accept: text/plain' '{{.Canonical}}'">{{t .Data "Copy code"}}</button></div><pre>curl -H 'Accept: text/plain' '{{.Canonical}}'</pre></div><pre class="raw-markdown">{{.Raw}}</pre></section>{{end}}<footer class="reader-footer">{{t .Data "Anyone with the link can read. Updates replace the full content without version history."}}</footer></article>{{end}}
+{{define "document-body"}}
+<article class="container document-reader">
+  <header class="document-heading">
+    <h1 lang=""{{if .HeadingID}} id="{{.HeadingID}}"{{end}}>{{if .HeadingHTML}}{{.HeadingHTML}}{{else}}{{.Heading}}{{end}}</h1>
+    <div class="document-meta">
+      {{if .CreatedAt}}<time class="document-time">{{.CreatedAt}}</time>{{end}}
+      <div class="document-tools">
+        <nav class="document-modes" aria-label="{{t .Data "Reading format"}}">
+          <a href="{{.WebURL}}"{{if not .RawMode}} aria-current="page"{{end}}>{{t .Data "Web page"}}</a>
+          <a href="{{.MarkdownURL}}"{{if .RawMode}} aria-current="page"{{end}}>Markdown</a>
+        </nav>
+        <button type="button" class="text-link" data-action="copy-document-link">{{t .Data "Copy link"}}</button>
+      </div>
+    </div>
+  </header>
+  <div class="document-content" lang="">
+    {{if .RawMode}}<pre class="document-source">{{.Raw}}</pre>{{else}}<div class="markdown-content markdown-body">{{.HTML}}</div>{{end}}
+  </div>
+</article>
+{{end}}

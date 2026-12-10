@@ -43,3 +43,14 @@ Use this structure when a live-impacting change is present:
 ## Rule Summary
 
 Because production auto-syncs from GitHub, every shipped change must be checked for live impact first. If there is impact, raise the problem and provide the solution path before or during rollout.
+
+## SEO and Multilingual Acceptance
+
+- Before development and acceptance, use `/Users/lanren/APP/aitestmag/seo.md` and its `AGENTS.md` multilingual rules as the reference.
+- Localize site-authored pages only. English uses the root and other languages use their locale prefix. Language-switch URLs must not use `?lang=`.
+- User-authored documents have one language-independent URL per reading format, no language switcher or translation alternates, and retain the author's original content.
+- Keep opaque document IDs case-sensitive; HTML pages use a trailing slash and `.md` remains a file representation.
+- Verify direct routes without automatic address redirects, canonical, real translation links, metadata, forced noindex on documents, translation revisions, responsive layout, and affected login/CLI/MCP flows.
+- Run `python3 scripts/check-multilingual-seo.py` and the full Go regression before acceptance; missing mandatory checks or any failure means NO-GO, fix and rerun until passing.
+- Current user override: do not implement legacy-address or URL-normalization redirects, and do not generate or advertise a sitemap; document views always remain noindex.
+- A local preview is not deployment; do not push or deploy unless authorized.

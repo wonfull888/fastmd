@@ -43,6 +43,8 @@ func TestLocalWebsitePreview(t *testing.T) {
 	var mcpClientID string
 	provider = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case "/favicon.ico":
+			w.WriteHeader(http.StatusNoContent)
 		case "/authorize":
 			code, err := store.RandomSecret("preview_")
 			if err != nil {
@@ -119,7 +121,15 @@ func TestLocalWebsitePreview(t *testing.T) {
 	}
 	docs := service.Documents{Store: db, BaseURL: origin}
 	var ids []string
-	for i, content := range []string{"# Local acceptance report\n\nThis document belongs to the isolated local test account.\n\n| Check | Status |\n| --- | --- |\n| Publish | Ready |\n| Read and update | Ready |\n\n```sh\nfastmd whoami\n```", "# Bot status\n\nIllustrative test document. External bots schedule updates. FastMD stores the Markdown.", "# Task handoff\n\nVerify the page, original Markdown and stable URL before continuing."} {
+	contents := []string{"# Local acceptance report\n\nThis document belongs to the isolated local test account.\n\n| Check | Status |\n| --- | --- |\n| Publish | Ready |\n| Read and update | Ready |\n\n```sh\nfastmd whoami\n```", "# Bot status\n\nIllustrative test document. External bots schedule updates. FastMD stores the Markdown.", "# Task handoff\n\nVerify the page, original Markdown and stable URL before continuing."}
+	if path := os.Getenv("FASTMD_PREVIEW_MARKDOWN"); path != "" {
+		content, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		contents[0] = string(content)
+	}
+	for i, content := range contents {
 		created, err := docs.Create(credential, content, fmt.Sprintf("preview-seed-%d", i))
 		if err != nil {
 			t.Fatal(err)

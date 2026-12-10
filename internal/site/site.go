@@ -4,13 +4,11 @@ import (
 	"bytes"
 	"embed"
 	"encoding/json"
-	"encoding/xml"
 	"fmt"
 	"html/template"
 	"io/fs"
 	"net/http"
 	"net/url"
-	"sort"
 	"strings"
 
 	"github.com/labstack/echo/v4"
@@ -139,6 +137,9 @@ func (r *Renderer) Text(locale, key string) string {
 	return ""
 }
 func publicPath(key string) string {
+	if strings.HasSuffix(key, ".md") {
+		return key
+	}
 	switch key {
 	case "/mcp", "/cli", "/api":
 		return "/connect" + key + "/"
@@ -162,17 +163,19 @@ func (r *Renderer) RequestLocale(c echo.Context) string {
 	if code, ok := c.Get(LocaleContextKey).(string); ok && r.ValidLocale(code) {
 		return code
 	}
-	if code, _ := splitLocale(c.Request().URL.Path); r.ValidLocale(code) && code != "en" {
-		return code
+	locale, _, prefixed := r.pageIdentity(c.Request().URL.Path)
+	if prefixed {
+		return locale
 	}
-	if r.ValidLocale(c.QueryParam("lang")) {
-		return c.QueryParam("lang")
-	}
-	if cookie, err := c.Cookie("fastmd_language"); err == nil && r.ValidLocale(cookie.Value) {
-		return cookie.Value
+	// Callback errors retain the language of the login which initiated them.
+	if strings.HasPrefix(c.Request().URL.Path, "/auth/github/") {
+		if cookie, err := c.Cookie("fastmd_language"); err == nil && r.ValidLocale(cookie.Value) {
+			return cookie.Value
+		}
 	}
 	return "en"
 }
+
 func splitLocale(path string) (string, string) {
 	parts := strings.SplitN(strings.TrimPrefix(path, "/"), "/", 2)
 	rest := "/"
@@ -194,11 +197,17 @@ func (r *Renderer) languageLinks(c echo.Context, locale, key string, operational
 		}
 		href := URL(x.Code, key)
 		if operational {
-			u := *c.Request().URL
-			q := u.Query()
-			q.Set("lang", x.Code)
-			u.RawQuery = q.Encode()
-			href = u.RequestURI()
+			_, currentKey, _ := r.pageIdentity(c.Request().URL.Path)
+			if strings.TrimRight(currentKey, "/") == strings.TrimRight(key, "/") {
+				query := c.Request().URL.Query()
+				query.Del("lang")
+				if encoded := query.Encode(); encoded != "" {
+					href += "?" + encoded
+				}
+			}
+		}
+		if !operational && strings.HasPrefix(key, "/read/") && c.QueryParam("format") == "markdown" {
+			href += "?format=markdown"
 		}
 		links = append(links, Link{Locale: x.HTMLLang, Name: x.Name, Short: x.Short, Href: href, Current: x.Code == locale})
 	}
@@ -230,9 +239,6 @@ func (r *Renderer) data(c echo.Context, locale, key, title, description string, 
 			d.Alternates = append(d.Alternates, Link{Locale: "x-default", Href: r.BaseURL + URL("en", key)})
 		}
 	}
-	if operational {
-		d.Canonical = r.BaseURL + c.Request().URL.Path
-	}
 	return d
 }
 func (r *Renderer) config(d Data, extra map[string]any) template.JS {
@@ -251,9 +257,11 @@ func (r *Renderer) write(c echo.Context, status int, d Data) error {
 	if strings.HasPrefix(d.Robots, "noindex") {
 		c.Response().Header().Set("X-Robots-Tag", d.Robots)
 	}
-	c.Response().Header().Set("Content-Language", d.Locale.HTMLLang)
 	c.Response().Header().Set("Referrer-Policy", "same-origin")
-	r.remember(c, d.Locale.Code)
+	if len(d.Languages) != 0 {
+		c.Response().Header().Set("Content-Language", d.Locale.HTMLLang)
+		r.remember(c, d.Locale.Code)
+	}
 	return c.HTML(status, body.String())
 }
 func (r *Renderer) RenderPage(c echo.Context, locale, key string) error {
@@ -261,7 +269,9 @@ func (r *Renderer) RenderPage(c echo.Context, locale, key string) error {
 	if !ok {
 		return r.NotFound(c, locale)
 	}
-	d := r.data(c, locale, key, page.Title, page.Description, page.Noindex, false)
+	// Parameter variants have no separate editorial content or sitemap identity.
+	noindex := page.Noindex || c.Request().URL.RawQuery != ""
+	d := r.data(c, locale, key, page.Title, page.Description, noindex, false)
 	d.Body = template.HTML(r.rewrite(page.Body, locale))
 	extra := map[string]any{}
 	if len(page.HomeSample) > 0 {
@@ -341,19 +351,16 @@ func (r *Renderer) NotFound(c echo.Context, locale string) error {
 	return r.write(c, 404, d)
 }
 
-func (r *Renderer) Register(e *echo.Echo, login, dashboard func(echo.Context, string) error, preserveDocument func(string) bool) {
-	canonical := map[string]bool{}
+func (r *Renderer) Register(e *echo.Echo, login, dashboard func(echo.Context, string) error) {
 	for _, page := range r.Bundle.Pages {
 		locale, key := page.Locale, page.Key
 		path := URL(locale, key)
-		canonical[path] = true
 		e.GET(path, func(c echo.Context) error { return r.RenderPage(c, locale, key) })
 	}
 	for _, x := range r.Bundle.Locales {
 		locale := x.Code
 		for _, key := range []string{"/login", "/dashboard", "/dashboard/connections", "/dashboard/account"} {
 			path := URL(locale, key)
-			canonical[path] = true
 			if key == "/login" {
 				e.GET(path, func(c echo.Context) error { c.Set(LocaleContextKey, locale); return login(c, locale) })
 			} else {
@@ -362,28 +369,7 @@ func (r *Renderer) Register(e *echo.Echo, login, dashboard func(echo.Context, st
 			}
 		}
 	}
-	e.Pre(func(next echo.HandlerFunc) echo.HandlerFunc {
-		return func(c echo.Context) error {
-			path := c.Request().URL.Path
-			if !strings.HasSuffix(path, "/") && !strings.Contains(strings.TrimPrefix(path, "/"), "/") && preserveDocument != nil && preserveDocument(strings.TrimSuffix(strings.TrimPrefix(path, "/"), ".md")) {
-				return next(c)
-			}
-			lower := strings.ToLower(path)
-			if strings.HasPrefix(lower, "/en/") {
-				lower = strings.TrimPrefix(lower, "/en")
-			}
-			if lower == "/en" {
-				lower = "/"
-			}
-			candidate := strings.TrimRight(lower, "/") + "/"
-			if canonical[candidate] && path != candidate {
-				u := *c.Request().URL
-				u.Path = candidate
-				return c.Redirect(http.StatusPermanentRedirect, u.RequestURI())
-			}
-			return next(c)
-		}
-	})
+
 	for _, x := range r.Bundle.Locales {
 		if x.Code != "en" {
 			prefix := x.Code
@@ -394,43 +380,10 @@ func (r *Renderer) Register(e *echo.Echo, login, dashboard func(echo.Context, st
 		if !r.AllowIndexing {
 			return c.String(200, "User-agent: *\nDisallow: /\n")
 		}
-		return c.String(200, "User-agent: *\nAllow: /\nSitemap: "+r.BaseURL+"/sitemap.xml\n")
-	})
-	e.GET("/sitemap.xml", func(c echo.Context) error {
-		c.Response().Header().Set("Content-Type", "application/xml; charset=utf-8")
-		return c.String(200, r.Sitemap())
+		return c.String(200, "User-agent: *\nAllow: /\n")
 	})
 }
-func (r *Renderer) Sitemap() string {
-	var out strings.Builder
-	out.WriteString(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`)
-	escape := func(value string) string {
-		var b bytes.Buffer
-		_ = xml.EscapeText(&b, []byte(value))
-		return b.String()
-	}
-	if r.AllowIndexing {
-		pages := append([]Page(nil), r.Bundle.Pages...)
-		sort.Slice(pages, func(i, j int) bool { return URL(pages[i].Locale, pages[i].Key) < URL(pages[j].Locale, pages[j].Key) })
-		for _, page := range pages {
-			if page.Noindex {
-				continue
-			}
-			out.WriteString("<url><loc>" + escape(r.BaseURL+URL(page.Locale, page.Key)) + "</loc>")
-			for _, locale := range r.Bundle.Locales {
-				if translated, ok := r.pages[locale.Code+":"+page.Key]; ok && !translated.Noindex {
-					out.WriteString(`<xhtml:link rel="alternate" hreflang="` + locale.HTMLLang + `" href="` + escape(r.BaseURL+URL(locale.Code, page.Key)) + `"/>`)
-				}
-			}
-			if _, ok := r.pages["en:"+page.Key]; ok {
-				out.WriteString(`<xhtml:link rel="alternate" hreflang="x-default" href="` + escape(r.BaseURL+URL("en", page.Key)) + `"/>`)
-			}
-			out.WriteString("</url>")
-		}
-	}
-	out.WriteString("</urlset>")
-	return out.String()
-}
+
 func SafeQuery(path string, values url.Values) string {
 	u := url.URL{Path: path, RawQuery: values.Encode()}
 	return u.RequestURI()

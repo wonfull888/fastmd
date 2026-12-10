@@ -10,6 +10,7 @@ import (
 
 	"github.com/labstack/echo/v4"
 	"github.com/wonfull888/fastmd/internal/service"
+	"github.com/wonfull888/fastmd/internal/site"
 	"github.com/wonfull888/fastmd/internal/store"
 )
 
@@ -241,6 +242,9 @@ func safeReturn(value string) string {
 	return value
 }
 func (a *App) LoginPage(c echo.Context, returnPath string) error {
+	if renderer, err := site.FromContext(c); err == nil {
+		returnPath = renderer.LocalizeReturn(renderer.RequestLocale(c), returnPath)
+	}
 	return renderAuth(c, http.StatusOK, "login", authPageData{
 		Title: "Sign in", Start: "/auth/github/start?next=" + url.QueryEscape(safeReturn(returnPath)),
 	})

@@ -130,7 +130,7 @@ if key.exists():
 trial = start(candidate, trial_port, trial_db, backup/'trial.log')
 try:
     version = ready(trial, trial_port)
-    for path, expected in (('/', 200), ('/login', 200), ('/mcp', 401), ('/v1/docs', 401)):
+    for path, expected in (('/', 200), ('/login/', 200), ('/mcp', 401), ('/v1/docs', 401)):
         if check(trial_port, path)[0] != expected:
             raise RuntimeError('Rehearsal failed: '+path)
     with sqlite3.connect(trial_db) as trial_conn, sqlite3.connect(backup/'fastmd.db') as before:
@@ -157,7 +157,7 @@ try:
     actual = ready(process, 9000)
     if actual != version:
         raise RuntimeError('Live version differs from rehearsal')
-    for path, expected in (('/',200),('/login',200),('/mcp',401),('/v1/docs',401)):
+    for path, expected in (('/',200),('/login/',200),('/mcp',401),('/v1/docs',401)):
         if check(9000,path)[0]!=expected:
             raise RuntimeError('Live smoke check failed: '+path)
 except Exception:

@@ -321,10 +321,7 @@
   }
 
   function documentURL(doc) {
-    const url = new URL(doc.url || "/" + encodeURIComponent(doc.id) + ".md", config.baseURL || location.origin);
-    if (url.pathname.endsWith(".md")) url.pathname = url.pathname.slice(0, -3);
-    if (config.locale && config.locale !== "en") url.searchParams.set("lang", config.locale);
-    return url.href;
+    return new URL("/" + encodeURIComponent(doc.id) + "/", config.baseURL || location.origin).href;
   }
 
   async function loadDocuments(reset, session) {
@@ -484,7 +481,7 @@
       document.getElementById("site-nav")?.classList.toggle("open", expanded);
       trigger.setAttribute("aria-expanded", String(expanded));
     } else if (action === "update-example") updateExample();
-    else if (action === "copy-document-link") copyText(readableURL(), "Page link copied.");
+    else if (action === "copy-document-link") copyText(config.documentURL || readableURL(), config.documentURL ? "Link copied." : "Page link copied.");
     else if (action === "copy-markdown" || event.target.closest("[data-copy-source]")) copyText(sourceMarkdown(), "Original Markdown copied.");
     else if (action === "reader-theme") readerTheme();
     else if (action === "reader-view") {

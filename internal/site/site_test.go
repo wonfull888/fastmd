@@ -2,7 +2,6 @@ package site
 
 import (
 	"encoding/json"
-	"encoding/xml"
 	"github.com/labstack/echo/v4"
 	fastmd "github.com/wonfull888/fastmd"
 	"golang.org/x/net/html"
@@ -207,33 +206,15 @@ func TestAllLocalizedServerPages(t *testing.T) {
 }
 func TestIndexingAndMissingTranslations(t *testing.T) {
 	closed := rendererForTest(t, false)
-	if strings.Contains(closed.Sitemap(), "<url>") {
-		t.Fatal("local default sitemap must be empty")
-	}
-	open := rendererForTest(t, true)
-	var tree struct {
-		URLs []struct {
-			Location string `xml:"loc"`
-			Links    []struct {
-				Lang string `xml:"hreflang,attr"`
-				Href string `xml:"href,attr"`
-			} `xml:"link"`
-		} `xml:"url"`
-	}
-	if err := xml.Unmarshal([]byte(open.Sitemap()), &tree); err != nil {
+	rec := httptest.NewRecorder()
+	context := echo.New().NewContext(httptest.NewRequest("GET", "/", nil), rec)
+	if err := closed.RenderPage(context, "en", "/"); err != nil {
 		t.Fatal(err)
 	}
-	if len(tree.URLs) != 170 {
-		t.Fatalf("indexable language URLs=%d", len(tree.URLs))
+	if !strings.Contains(rec.Body.String(), `content="noindex, nofollow, noarchive"`) || rec.Header().Get("X-Robots-Tag") == "" {
+		t.Fatal("development pages must remain noindex")
 	}
-	for _, item := range tree.URLs {
-		if strings.Contains(item.Location, "/examples/report/") || len(item.Links) != 11 {
-			t.Fatal("invalid sitemap association")
-		}
-	}
-	if strings.Contains(open.Sitemap(), "<lastmod>") {
-		t.Fatal("do not invent per-page modification times from a locale aggregate")
-	}
+	open := rendererForTest(t, true)
 	delete(open.pages, "fr:/mcp")
 	d := open.data(echo.New().NewContext(httptest.NewRequest("GET", "/connect/mcp/", nil), httptest.NewRecorder()), "en", "/mcp", "MCP", "MCP", false, false)
 	for _, a := range d.Alternates {
@@ -284,8 +265,14 @@ func TestLoginLanguageLinksPreserveAuthorizationReturn(t *testing.T) {
 		if _, ok := attrs["data-language-link"]; ok {
 			count++
 			u, err := url.Parse(attrs["href"])
-			if err != nil || u.Query().Get("next") != next {
-				t.Error("language change lost OAuth return", attrs["href"])
+			if err != nil {
+				t.Fatal(err)
+			}
+			target, err := url.Parse(u.Query().Get("next"))
+			original, _ := url.Parse(next)
+			code := strings.ToLower(attrs["lang"])
+			if err != nil || u.Path != URL(code, "/login") || target.Path != URL(code, "/oauth/authorize") || target.Query().Encode() != original.Query().Encode() || u.Query().Has("lang") {
+				t.Error("language change lost OAuth parameters or its language path", attrs["href"])
 			}
 		}
 		for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {

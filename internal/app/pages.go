@@ -78,3 +78,27 @@ func renderDeviceResult(c echo.Context, allowed bool) error {
 	}
 	return renderAuth(c, http.StatusOK, "complete", authPageData{Title: title, Allowed: allowed})
 }
+
+// These aliases are browser pages. CLI/MCP protocol endpoints remain unchanged.
+func (a *App) RegisterLocalizedPages(e *echo.Echo, renderer *site.Renderer) {
+	for _, language := range renderer.Bundle.Locales {
+		locale := language.Code
+		for base, handlers := range map[string][2]echo.HandlerFunc{
+			"/auth/device":     {a.devicePage, a.deviceDecision},
+			"/oauth/authorize": {a.authorize, a.authorize},
+		} {
+			path := site.URL(locale, base)
+			for _, method := range []string{http.MethodGet, http.MethodPost} {
+				handler := handlers[0]
+				if method == http.MethodPost {
+					handler = handlers[1]
+				}
+				localized := func(c echo.Context) error { c.Set(site.LocaleContextKey, locale); return handler(c) }
+				e.Add(method, path, localized)
+				if locale != "en" {
+					e.Add(method, strings.TrimRight(path, "/"), localized)
+				}
+			}
+		}
+	}
+}

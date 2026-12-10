@@ -2,7 +2,6 @@ package site
 
 import (
 	"bytes"
-	"encoding/json"
 	"html/template"
 	"net/url"
 	"strings"
@@ -10,6 +9,8 @@ import (
 
 	"github.com/labstack/echo/v4"
 	fastmd "github.com/wonfull888/fastmd"
+	nethtml "golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 )
 
 var fallbackOnce sync.Once
@@ -35,7 +36,7 @@ type AuthData struct {
 type authView struct {
 	Data
 	AuthData
-	Kind, Heading, Login string
+	Kind, Heading, Login, DeviceAction, ConsentAction string
 }
 
 func (r *Renderer) RenderAuth(c echo.Context, status int, kind string, input AuthData) error {
@@ -61,7 +62,11 @@ func (r *Renderer) RenderAuth(c echo.Context, status int, kind string, input Aut
 		}
 	}
 	if operational {
-		key = c.Request().URL.Path
+		_, path, _ := r.pageIdentity(c.Request().URL.Path)
+		path = strings.TrimRight(path, "/")
+		if authPage(path) {
+			key = path
+		}
 	}
 	d := r.data(c, locale, key, r.Text(locale, titleKey), description, true, operational)
 	d.Auth = true
@@ -71,15 +76,7 @@ func (r *Renderer) RenderAuth(c echo.Context, status int, kind string, input Aut
 			if start, err := url.Parse(input.Start); err == nil {
 				next := start.Query().Get("next")
 				if target, err := url.Parse(next); err == nil && next != "" {
-					path := target.Path
-					if code, rest := splitLocale(path); r.ValidLocale(code) {
-						path = rest
-					}
-					key := strings.TrimRight(path, "/")
-					if key == "/dashboard" || key == "/dashboard/account" || key == "/dashboard/connections" {
-						target.Path = URL(strings.ToLower(d.Languages[i].Locale), key)
-						next = target.String()
-					}
+					next = r.LocalizeReturn(strings.ToLower(d.Languages[i].Locale), target.String())
 					q.Set("next", next)
 				}
 			}
@@ -119,7 +116,7 @@ func (r *Renderer) RenderAuth(c echo.Context, status int, kind string, input Aut
 		}
 		input.Message = r.Text(locale, messageKey)
 	}
-	view := authView{Data: d, AuthData: input, Kind: kind, Heading: r.Text(locale, titleKey), Login: input.Login}
+	view := authView{Data: d, AuthData: input, Kind: kind, Heading: r.Text(locale, titleKey), Login: input.Login, DeviceAction: URL(locale, "/auth/device"), ConsentAction: URL(locale, "/oauth/authorize")}
 	var body bytes.Buffer
 	if err := r.layouts.ExecuteTemplate(&body, "auth-body", view); err != nil {
 		return err
@@ -147,15 +144,47 @@ func (r *Renderer) RenderDashboard(c echo.Context, locale, section string) error
 
 type documentView struct {
 	Data
-	ID, CreatedAt, Raw string
-	HTML               template.HTML
-	Hint               bool
+	Heading, HeadingID, CreatedAt, Raw, WebURL, MarkdownURL string
+	HTML, HeadingHTML                                       template.HTML
+	RawMode                                                 bool
+}
+
+// Move the first top-level heading into the header, preserving markup and anchors.
+func splitDocumentHeading(rendered template.HTML) (template.HTML, template.HTML, string) {
+	nodes, err := nethtml.ParseFragment(strings.NewReader(string(rendered)), &nethtml.Node{Type: nethtml.ElementNode, Data: "div", DataAtom: atom.Div})
+	if err != nil {
+		return rendered, "", ""
+	}
+	var body, title bytes.Buffer
+	var heading *nethtml.Node
+	var headingID string
+	for _, node := range nodes {
+		if heading == nil && node.Type == nethtml.ElementNode && node.Data == "h1" {
+			heading = node
+			continue
+		}
+		if err := nethtml.Render(&body, node); err != nil {
+			return rendered, "", ""
+		}
+	}
+	if heading != nil {
+		for _, attr := range heading.Attr {
+			if attr.Key == "id" {
+				headingID = attr.Val
+			}
+		}
+		for child := heading.FirstChild; child != nil; child = child.NextSibling {
+			if err := nethtml.Render(&title, child); err != nil {
+				return rendered, "", ""
+			}
+		}
+	}
+	return template.HTML(body.String()), template.HTML(title.String()), headingID
 }
 
 func (r *Renderer) RenderLegacy(c echo.Context, status int, page string, values map[string]interface{}) error {
-	locale := r.RequestLocale(c)
 	if page == "404" {
-		return r.NotFound(c, locale)
+		return r.NotFound(c, r.RequestLocale(c))
 	}
 	stringValue := func(key string) string {
 		if value, ok := values[key].(string); ok {
@@ -166,25 +195,28 @@ func (r *Renderer) RenderLegacy(c echo.Context, status int, page string, values 
 	id := stringValue("ID")
 	title := stringValue("Title")
 	title = strings.TrimSuffix(title, " | fastmd.dev")
-	d := r.data(c, locale, "/"+id, title, stringValue("Description"), true, true)
-	d.Canonical = r.BaseURL + "/" + id
-	if page == "md-hint" {
-		d.Canonical += ".md"
+	markdown := page == "md-hint"
+	key := "/" + id
+	if markdown {
+		key += ".md"
 	}
+	// The reader has one address per format. Its controls use the default
+	// labels and the author provides the document title and content.
+	d := r.data(c, "en", key, title, stringValue("Description"), true, false)
+	d.Canonical = r.BaseURL + documentURL(id, markdown)
+	d.Languages = nil
+	d.OGLocale = ""
+
 	source := stringValue("RawContent")
-	raw, _ := json.Marshal(source)
-	d.Source = template.JS(raw)
 	rendered, _ := values["HTML"].(template.HTML)
-	if !strings.Contains(strings.ToLower(string(rendered)), "<h1") {
-		rendered = template.HTML("<h1>" + template.HTMLEscapeString(title) + "</h1>" + string(rendered))
-	}
-	v := documentView{Data: d, ID: id, CreatedAt: stringValue("CreatedAt"), Raw: source, HTML: rendered, Hint: page == "md-hint"}
+	bodyHTML, headingHTML, headingID := splitDocumentHeading(rendered)
+	v := documentView{Data: d, Heading: title, HeadingHTML: headingHTML, HeadingID: headingID, CreatedAt: stringValue("CreatedAt"), Raw: source, HTML: bodyHTML, RawMode: markdown, WebURL: documentURL(id, false), MarkdownURL: documentURL(id, true)}
 	var body bytes.Buffer
 	if err := r.layouts.ExecuteTemplate(&body, "document-body", v); err != nil {
 		return err
 	}
 	d.Body = template.HTML(body.String())
-	d.Config = r.config(d, map[string]any{"rawURL": "/" + id + ".md"})
+	d.Config = r.config(d, map[string]any{"documentURL": r.BaseURL + documentURL(id, true)})
 	c.Response().Header().Set("Cache-Control", "no-cache")
 	return r.write(c, status, d)
 }

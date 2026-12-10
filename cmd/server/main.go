@@ -415,6 +415,7 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 		return nil, fmt.Errorf("load site: %w", err)
 	}
 	site.Attach(e, renderer)
+	accountApp.RegisterLocalizedPages(e, renderer)
 	renderer.Register(e, func(c echo.Context, locale string) error {
 		return accountApp.LoginPage(c, renderer.LoginTarget(c, locale))
 	}, func(c echo.Context, value string) error {
@@ -423,7 +424,7 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 			return accountApp.LoginPage(c, c.Request().URL.RequestURI())
 		}
 		return renderer.RenderDashboard(c, locale, section)
-	}, func(id string) bool { doc, err := db.GetByID(id); return err == nil && doc != nil })
+	})
 	previousErrorHandler := e.HTTPErrorHandler
 	e.HTTPErrorHandler = func(err error, c echo.Context) {
 		if problem, ok := err.(*echo.HTTPError); ok && problem.Code == 404 && !strings.HasPrefix(c.Request().URL.Path, "/v1/") && !strings.HasPrefix(c.Request().URL.Path, "/oauth/") && !strings.HasPrefix(c.Request().URL.Path, "/auth/") && !strings.HasPrefix(c.Request().URL.Path, "/static/") && c.Request().Header.Get("Accept") != "text/plain" {
@@ -434,14 +435,16 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 		previousErrorHandler(err, c)
 	}
 
-	// GET /:id  (triple mode: doc HTML / md-hint HTML / raw text)
-	e.GET("/:id", func(c echo.Context) error {
+	// GET /:id: rendered reading, browser Markdown view, or original text.
+	documentPage := func(c echo.Context) error {
 		c.Response().Header().Set("Cache-Control", "no-cache")
+		c.Response().Header().Add("Vary", "Accept")
 		idParam := c.Param("id")
 		isMdSuffix := strings.HasSuffix(idParam, ".md")
-		acceptPlain := c.Request().Header.Get("Accept") == "text/plain"
-		rawMode := acceptPlain                   // M-4: Accept: text/plain always returns raw (backward compat)
-		mdHintMode := isMdSuffix && !acceptPlain // M-3: .md without text/plain → HTML hint page
+		accept := strings.ToLower(c.Request().Header.Get("Accept"))
+		acceptPlain := strings.TrimSpace(strings.SplitN(accept, ";", 2)[0]) == "text/plain"
+		rawMode := acceptPlain || (isMdSuffix && !strings.Contains(accept, "text/html"))
+		mdHintMode := isMdSuffix && !rawMode
 		id := strings.TrimSuffix(idParam, ".md")
 
 		doc, err := db.GetByID(id)
@@ -491,7 +494,12 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 		ogImage := "https://fastmd.dev/static/og-fastmd.svg?v=hash-20261203"
 		robots := "noindex, nofollow, noarchive"
 
-		// M-3: .md HTML hint page
+		htmlContent, err := render.ToHTML(doc.Content)
+		if err != nil {
+			htmlContent = "<pre>" + template.HTMLEscapeString(doc.Content) + "</pre>"
+		}
+
+		// Browsers can read the Markdown source and switch to the rendered page.
 		if mdHintMode {
 			c.Response().Header().Set("X-Robots-Tag", robots)
 			return renderPage(c, http.StatusOK, "md-hint", map[string]interface{}{
@@ -509,6 +517,7 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 				"TwitterDescription": ogDesc,
 				"TwitterImage":       ogImage,
 				"ID":                 id,
+				"HTML":               template.HTML(htmlContent),
 				"DocTitle":           docTitle,
 				"RawContent":         doc.Content,
 				"CreatedAt":          formatCreatedAt(doc.CreatedAt),
@@ -516,10 +525,6 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 		}
 
 		// M-5, M-6: rendered doc page with dynamic OG
-		htmlContent, err := render.ToHTML(doc.Content)
-		if err != nil {
-			htmlContent = "<pre>" + template.HTMLEscapeString(doc.Content) + "</pre>"
-		}
 		c.Response().Header().Set("X-Robots-Tag", robots)
 		return renderPage(c, http.StatusOK, "doc", map[string]interface{}{
 			"Title":              pageTitle,
@@ -540,7 +545,9 @@ func newServerWithOptions(db *store.Store, options app.Options) (*echo.Echo, err
 			"RawContent":         doc.Content,
 			"CreatedAt":          formatCreatedAt(doc.CreatedAt),
 		})
-	})
+	}
+	e.GET("/:id", documentPage)
+	e.GET("/:id/", documentPage)
 
 	return e, nil
 }

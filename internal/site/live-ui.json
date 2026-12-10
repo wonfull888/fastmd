@@ -33,7 +33,10 @@
     "Delete documents you own.": "Delete documents you own.",
     "Original Markdown": "Original Markdown",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Local test environment. GitHub sign-in uses a local test provider."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Local test environment. GitHub sign-in uses a local test provider.",
+    "Reading format": "Reading format",
+    "Copy link": "Copy link",
+    "Link copied.": "Link copied."
   },
   "es": {
     "Loading…": "Cargando…",
@@ -69,7 +72,10 @@
     "Delete documents you own.": "Eliminar documentos de tu propiedad.",
     "Original Markdown": "Markdown original",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "Esta URL .md muestra instrucciones de lectura en el navegador. Los agentes obtienen el Markdown original con Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Entorno de prueba local. El acceso con GitHub utiliza un proveedor de prueba local."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Entorno de prueba local. El acceso con GitHub utiliza un proveedor de prueba local.",
+    "Reading format": "Formato de lectura",
+    "Copy link": "Copiar enlace",
+    "Link copied.": "Enlace copiado."
   },
   "pt": {
     "Loading…": "A carregar…",
@@ -105,7 +111,10 @@
     "Delete documents you own.": "Eliminar documentos que te pertencem.",
     "Original Markdown": "Markdown original",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "Este URL .md mostra instruções de leitura no navegador. Os agentes obtêm o Markdown original com Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Ambiente de teste local. O início de sessão do GitHub usa um fornecedor de teste local."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Ambiente de teste local. O início de sessão do GitHub usa um fornecedor de teste local.",
+    "Reading format": "Formato de leitura",
+    "Copy link": "Copiar link",
+    "Link copied.": "Link copiado."
   },
   "de": {
     "Loading…": "Wird geladen…",
@@ -141,7 +150,10 @@
     "Delete documents you own.": "Eigene Dokumente löschen.",
     "Original Markdown": "Markdown-Quelltext",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "Diese .md-URL zeigt im Browser einen Lesehinweis. Agents erhalten das ursprüngliche Markdown mit Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Lokale Testumgebung. Die GitHub-Anmeldung verwendet einen lokalen Testanbieter."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Lokale Testumgebung. Die GitHub-Anmeldung verwendet einen lokalen Testanbieter.",
+    "Reading format": "Leseformat",
+    "Copy link": "Link kopieren",
+    "Link copied.": "Link kopiert."
   },
   "fr": {
     "Loading…": "Chargement…",
@@ -177,7 +189,10 @@
     "Delete documents you own.": "Supprimer vos documents.",
     "Original Markdown": "Markdown original",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "Cette URL .md affiche une indication de lecture dans le navigateur. Les agents récupèrent le Markdown original avec Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Environnement de test local. La connexion GitHub utilise un fournisseur de test local."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Environnement de test local. La connexion GitHub utilise un fournisseur de test local.",
+    "Reading format": "Format de lecture",
+    "Copy link": "Copier le lien",
+    "Link copied.": "Lien copié."
   },
   "ja": {
     "Loading…": "読み込み中…",
@@ -213,7 +228,10 @@
     "Delete documents you own.": "自分の文書を削除します。",
     "Original Markdown": "Markdown 原文",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "この .md URL をブラウザーで開くと取得方法が表示されます。Agent は Accept: text/plain を指定して Markdown 原文を取得できます。",
-    "Local test environment. GitHub sign-in uses a local test provider.": "ローカルの検証環境です。GitHub ログインにはローカルのテストサービスを使用します。"
+    "Local test environment. GitHub sign-in uses a local test provider.": "ローカルの検証環境です。GitHub ログインにはローカルのテストサービスを使用します。",
+    "Reading format": "表示形式",
+    "Copy link": "リンクをコピー",
+    "Link copied.": "リンクをコピーしました。"
   },
   "ko": {
     "Loading…": "불러오는 중…",
@@ -249,7 +267,10 @@
     "Delete documents you own.": "본인 소유의 문서를 삭제합니다.",
     "Original Markdown": "원본 Markdown",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "이 .md URL은 브라우저에서 읽기 안내를 표시합니다. Agent는 Accept: text/plain으로 원본 Markdown을 가져옵니다.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "로컬 테스트 환경입니다. GitHub 로그인은 로컬 테스트 서비스를 사용합니다."
+    "Local test environment. GitHub sign-in uses a local test provider.": "로컬 테스트 환경입니다. GitHub 로그인은 로컬 테스트 서비스를 사용합니다.",
+    "Reading format": "읽기 형식",
+    "Copy link": "링크 복사",
+    "Link copied.": "링크를 복사했습니다."
   },
   "zh-tw": {
     "Loading…": "載入中…",
@@ -285,7 +306,10 @@
     "Delete documents you own.": "刪除你擁有的文件。",
     "Original Markdown": "Markdown 原文",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "瀏覽器開啟這個 .md 網址時會顯示讀取說明。Agent 可使用 Accept: text/plain 取得 Markdown 原文。",
-    "Local test environment. GitHub sign-in uses a local test provider.": "本機驗收環境。GitHub 登入使用本機測試服務。"
+    "Local test environment. GitHub sign-in uses a local test provider.": "本機驗收環境。GitHub 登入使用本機測試服務。",
+    "Reading format": "閱讀格式",
+    "Copy link": "複製連結",
+    "Link copied.": "連結已複製。"
   },
   "it": {
     "Loading…": "Caricamento…",
@@ -321,7 +345,10 @@
     "Delete documents you own.": "Eliminare i documenti di tua proprietà.",
     "Original Markdown": "Markdown originale",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "Questo URL .md mostra indicazioni di lettura nel browser. Gli agent recuperano il Markdown originale con Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Ambiente di test locale. L’accesso GitHub usa un provider di test locale."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Ambiente di test locale. L’accesso GitHub usa un provider di test locale.",
+    "Reading format": "Formato di lettura",
+    "Copy link": "Copia link",
+    "Link copied.": "Link copiato."
   },
   "id": {
     "Loading…": "Memuat…",
@@ -357,6 +384,9 @@
     "Delete documents you own.": "Hapus dokumen milik Anda.",
     "Original Markdown": "Markdown asli",
     "This .md URL shows a reading hint in browsers. Agents retrieve the original Markdown with Accept: text/plain.": "URL .md ini menampilkan petunjuk baca di browser. Agent mengambil Markdown asli dengan Accept: text/plain.",
-    "Local test environment. GitHub sign-in uses a local test provider.": "Lingkungan pengujian lokal. Login GitHub menggunakan penyedia pengujian lokal."
+    "Local test environment. GitHub sign-in uses a local test provider.": "Lingkungan pengujian lokal. Login GitHub menggunakan penyedia pengujian lokal.",
+    "Reading format": "Format bacaan",
+    "Copy link": "Salin tautan",
+    "Link copied.": "Tautan disalin."
   }
 }

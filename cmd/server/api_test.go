@@ -103,11 +103,19 @@ func TestDocumentAPIRegression(t *testing.T) {
 		t.Fatal("update changed creation time or damaged content")
 	}
 	for _, suffix := range []string{"", ".md"} {
-		rec := request("GET", "/"+result.ID+suffix, "", "")
+		pagePath := "/" + result.ID + suffix
+		req := httptest.NewRequest("GET", pagePath, nil)
+		req.Header.Set("Accept", "text/html")
+		rec := httptest.NewRecorder()
+		e.ServeHTTP(rec, req)
+		if rec.Header().Get("Location") != "" {
+			t.Fatal("document reads must not redirect")
+		}
+
 		if rec.Code != 200 || !strings.Contains(rec.Body.String(), "New title") || !strings.Contains(rec.Body.String(), "Updated 中文 description.") || rec.Header().Get("Cache-Control") != "no-cache" {
 			t.Fatalf("updated page/metadata missing: %d %s", rec.Code, rec.Body)
 		}
-		req := httptest.NewRequest("GET", "/"+result.ID+suffix, nil)
+		req = httptest.NewRequest("GET", "/"+result.ID+suffix, nil)
 		req.Header.Set("Accept", "text/plain")
 		raw := httptest.NewRecorder()
 		e.ServeHTTP(raw, req)
